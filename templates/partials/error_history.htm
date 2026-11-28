@@ -1,0 +1,17 @@
+<div id="fehler_meldung" class="w3-panel w3-pale-red w3-leftbar w3-border-red"
+  role="alert" {% if not heating_error %}hidden{% endif %}>{{ heating_error or "" }}</div>
+<button id="fehler_verlauf_button" class="w3-button w3-small w3-red w3-round"
+  type="button" aria-label="Fehlermeldungsverlauf anzeigen"
+  title="Fehlermeldungsverlauf" hidden>
+  <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+  <span id="fehler_verlauf_anzahl"></span>
+</button>
+<dialog id="fehler_verlauf_dialog" class="w3-card-4 w3-padding"
+  aria-labelledby="fehler_verlauf_titel">
+  <div class="w3-container">
+    <button id="fehler_verlauf_schliessen" class="w3-button w3-display-topright"
+      type="button" aria-label="Schliessen">&times;</button>
+    <h2 id="fehler_verlauf_titel">Fehlermeldungsverlauf</h2>
+    <ol id="fehler_verlauf_liste" class="w3-ul"></ol>
+  </div>
+</dialog>

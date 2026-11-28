@@ -10,9 +10,11 @@ import routes_web
 class HeatingStatusTests(unittest.TestCase):
     def setUp(self):
         routes_web._get_heating_rooms.cache_clear()
+        mqtt_handler.error_history.reset_error_history()
 
     def tearDown(self):
         routes_web._get_heating_rooms.cache_clear()
+        mqtt_handler.error_history.reset_error_history()
 
     def test_database_returns_rooms_with_recent_heating_values(self):
         cursor = MagicMock()
@@ -140,6 +142,11 @@ class HeatingStatusTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 400)
         publish.assert_not_called()
+        self.assertTrue(
+            mqtt_handler.get_errors()[0]["message"].startswith(
+                "Die Solltemperatur"
+            )
+        )
 
 
 if __name__ == "__main__":

@@ -14,7 +14,9 @@
 	{% block extra_head %}{% endblock %}
 </head>
 <body {% block body_attributes %}{% endblock %}>
+	{% include "partials/error_history.htm" %}
 	{% block page %}{% endblock %}
 	{% block scripts %}{% endblock %}
+	<script src="{{ url_for('static', filename='error-history.js') }}" defer></script>
 </body>
 </html>

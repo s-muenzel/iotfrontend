@@ -2,6 +2,33 @@ body {
 	font-family: "Roboto", sans-serif;
 }
 
+#fehler_verlauf_dialog {
+	max-height: 80vh;
+	overflow: auto;
+	width: min(600px, calc(100% - 32px));
+	border: 0;
+}
+
+#fehler_verlauf_dialog::backdrop {
+	background: rgba(0, 0, 0, 0.5);
+}
+
+#fehler_verlauf_button[hidden],
+#fehler_meldung[hidden] {
+	display: none;
+}
+
+#fehler_verlauf_liste li {
+	display: grid;
+	gap: 8px;
+}
+
+.fehler-verlauf-actions {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
 .w3-bar-block .w3-bar-item {
 	padding: 16px;
 	font-weight: bold;

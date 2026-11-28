@@ -80,7 +80,7 @@ class ActionFormTests(unittest.TestCase):
             validate_condition_type("not_a_condition")
 
     def test_action_types_match_controller_registry(self):
-        self.assertEqual(ACTION_TYPES, ("mqtt", "fritz"))
+        self.assertEqual(ACTION_TYPES, ("mqtt", "fritz", "http"))
         validate_action_type("mqtt")
         validate_action_type("fritz")
         with self.assertRaises(ValueError):

@@ -2,11 +2,47 @@
 import json
 import logging
 import urllib.request
-from flask import Blueprint, render_template, request
+from flask import Blueprint, jsonify, request
 import modbus_handler
 import mqtt_handler
 
 status_bp = Blueprint('status', __name__)
+
+
+@status_bp.route('/errors', methods=['GET'])
+def get_errors():
+    """Read the canonical process-memory error history."""
+    return jsonify(entries=mqtt_handler.get_errors())
+
+
+@status_bp.route('/errors', methods=['POST'])
+def add_error():
+    """Add a browser or server-side text message to canonical history."""
+    payload = request.get_json(silent=True) or {}
+    message = payload.get("message") or request.form.get("message")
+    if not isinstance(message, str) or not message.strip():
+        return jsonify(error="Fehlermeldung darf nicht leer sein"), 400
+    entry = mqtt_handler.add_error(message.strip())
+    return jsonify(entry=entry), 201
+
+
+@status_bp.route('/errors/<int:entry_id>/acknowledge', methods=['POST'])
+def acknowledge_error(entry_id):
+    """Acknowledge one error entry without removing it."""
+    entry = mqtt_handler.acknowledge_error(entry_id)
+    if entry is None:
+        return jsonify(error="Fehlereintrag nicht gefunden"), 404
+    return jsonify(entry=entry)
+
+
+@status_bp.route('/errors/<int:entry_id>/clear', methods=['POST'])
+@status_bp.route('/errors/<int:entry_id>', methods=['DELETE'])
+def clear_error(entry_id):
+    """Clear one error entry."""
+    entry = mqtt_handler.clear_error(entry_id)
+    if entry is None:
+        return jsonify(error="Fehlereintrag nicht gefunden"), 404
+    return jsonify(entries=mqtt_handler.get_errors())
 
 
 @status_bp.route('/status_r')
@@ -109,6 +145,7 @@ def _error_response(message):
     Returns:
         str: HTML error page
     """
+    mqtt_handler.add_error(message)
     return ('<!DOCTYPE html><html><head><meta charset="UTF-8">'
             '<title>Fehler</title></head>'
             '<body><h1>{}</h1></body></html>'.format(message))

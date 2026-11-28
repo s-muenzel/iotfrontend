@@ -3,6 +3,7 @@ import json
 import logging
 import paho.mqtt.client as mqtt_client
 import yaml
+import error_history
 
 mqtt_client_instance = None
 MQTT_PUBLISH_TIMEOUT = 5
@@ -19,7 +20,27 @@ _solar_data = {
 }
 
 
-MQTT_TOPICS = ["Sensor/Solar/////+"]
+MQTT_TOPICS = ["Sensor/Solar/////+", "FEHLER"]
+
+
+def add_error(message):
+    """Add an error to the canonical process-memory history."""
+    return error_history.add_error(message)
+
+
+def get_errors():
+    """Read the canonical process-memory error history."""
+    return error_history.get_errors()
+
+
+def acknowledge_error(entry_id):
+    """Acknowledge one canonical history entry."""
+    return error_history.acknowledge_error(entry_id)
+
+
+def clear_error(entry_id):
+    """Clear one canonical history entry."""
+    return error_history.clear_error(entry_id)
 
 def on_message(client, userdata, msg):
     """Callback for MQTT messages.
@@ -34,6 +55,10 @@ def on_message(client, userdata, msg):
     """
     
     logging.debug("Received topic %s Msg %s", msg.topic, msg.payload.decode())
+
+    if msg.topic == "FEHLER":
+        add_error(msg.payload.decode("utf-8", errors="replace"))
+        return
     
     if msg.topic == "Sensor/Solar/////SSs":
         _solar_data['p_solar'] = float(msg.payload.decode())

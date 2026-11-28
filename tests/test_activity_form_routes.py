@@ -17,14 +17,15 @@ class ActivityFormRouteTests(unittest.TestCase):
                 routes_actions.db, "get_activities",
                 return_value=[[
                     "Rule", 7, 1, "Description", "Living room", "Rollo",
-                    ["temp (20, 25)"]
+                    ["temp (20, 25)"], ["mqtt (topic/one, payload)", "fritz (12345)"]
                 ]]):
             response = self.client.get("/actions")
 
         self.assertEqual(response.status_code, 200)
         for column, heading in (
                 (0, "Status"), (1, "Regel"), (2, "Raum"),
-                (3, "Typ"), (4, "Beschreibung"), (5, "Bedingungen")):
+                (3, "Typ"), (4, "Beschreibung"), (5, "Bedingungen"),
+                (6, "Aktion")):
             self.assertIn(
                 f'data-sort-column="{column}" tabindex="0" aria-sort="none">{heading}'.encode(),
                 response.data
@@ -36,7 +37,8 @@ class ActivityFormRouteTests(unittest.TestCase):
         headings = [
             response.data.index(b">" + heading.encode() + b"\n")
             for heading in (
-                "Status", "Regel", "Raum", "Typ", "Beschreibung", "Bedingungen"
+                "Status", "Regel", "Raum", "Typ", "Beschreibung",
+                "Bedingungen", "Aktion"
             )
         ]
         self.assertEqual(headings, sorted(headings))
@@ -46,6 +48,14 @@ class ActivityFormRouteTests(unittest.TestCase):
         self.assertIn(b'data-table-view="complete"', response.data)
         self.assertIn(b'data-filter-toggle', response.data)
         self.assertIn(b'class="optional-column">temp (20, 25)</td>', response.data)
+        self.assertIn(
+            b'class="optional-column">mqtt (topic/one, payload); fritz (12345)</td>',
+            response.data
+        )
+        self.assertIn(
+            b'data-filter-column="6" aria-label="Aktionen filtern"',
+            response.data
+        )
         self.assertIn(b'class="action-controls" data-sort="1"', response.data)
         self.assertIn(b"<td>Living room</td>", response.data)
         self.assertIn(b"<td>Rollo</td>", response.data)
@@ -61,21 +71,60 @@ class ActivityFormRouteTests(unittest.TestCase):
             (7, "temp", "20", "25"),
             (7, "tag", "4", "0"),
         ])
+        action_cursor = MagicMock()
+        action_cursor.__iter__.return_value = iter([
+            (7, "mqtt", "topic/one", "payload"),
+            (7, "fritz", "12345", ""),
+            (8, "http", "https://example.test", ""),
+        ])
         connection = MagicMock()
-        connection.cursor.side_effect = [activity_cursor, condition_cursor]
+        connection.cursor.side_effect = [
+            activity_cursor,
+            condition_cursor,
+            action_cursor,
+        ]
 
         with patch.object(database, "get_connection", return_value=connection):
             activities = database.get_activities()
 
         self.assertEqual(activities[0][6], ["temp (20, 25)", "tag (4, 0)"])
         self.assertEqual(activities[1][6], [])
+        self.assertEqual(activities[0][7], [
+            "mqtt (topic/one, payload)",
+            "fritz (12345)",
+        ])
+        self.assertEqual(activities[1][7], [
+            "http (https://example.test)",
+        ])
         self.assertIn(
             "FROM activity_conditions",
             condition_cursor.execute.call_args.args[0]
         )
+        self.assertIn(
+            "FROM activity_actions",
+            action_cursor.execute.call_args.args[0]
+        )
         activity_cursor.close.assert_called_once()
         condition_cursor.close.assert_called_once()
+        action_cursor.close.assert_called_once()
         connection.close.assert_called_once()
+
+    def test_actions_table_handles_activity_without_action_rows(self):
+        with patch.object(
+                routes_actions.db, "get_activities",
+                return_value=[[
+                    "No actions", 8, 0, "", None, "_",
+                    [], []
+                ]]):
+            response = self.client.get("/actions")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"No actions", response.data)
+        self.assertIn(b"<td>_</td>", response.data)
+        self.assertIn(
+            b'<td class="optional-column"></td>',
+            response.data
+        )
 
     def test_create_and_edit_pages_use_one_shared_form(self):
         with patch.object(
@@ -124,13 +173,15 @@ class ActivityFormRouteTests(unittest.TestCase):
                 ),
                 1
             )
-            self.assertNotIn(b'data-add-row="action"', response.data)
+            self.assertIn(b'data-add-row="action"', response.data)
+            self.assertIn(b'data-row-template="action"', response.data)
+            self.assertIn(b'Aktion entfernen', response.data)
             self.assertIn(b'data-add-row="condition"', response.data)
             self.assertEqual(
                 response.data.count(
                     b'<fieldset class="w3-card-2 w3-white" data-row="action">'
                 ),
-                1
+                2
             )
             self.assertIn(b"<fieldset>\n    <legend>Bedingungen</legend>", response.data)
             self.assertIn(b"<div data-row=\"condition\">", response.data)
@@ -165,6 +216,45 @@ class ActivityFormRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'data-duration-days', response.data)
         self.assertIn(b'data-duration-time', response.data)
+
+    def test_edit_page_renders_every_saved_action(self):
+        details = {
+            "actionname": "Rule",
+            "description": "Description",
+            "raum": "Living room",
+            "typ": "Rollo",
+            "devicename": "mqtt/device",
+            "geraetname": "Device",
+            "trigger_liste": ["sensor/temp"],
+            "trigger": [["mqtt", "sensor/temp", "", "", 1]],
+            "cond_liste": ["temp"],
+            "conditions": [["temp", "20", "", 2]],
+            "action_liste": ["mqtt", "fritz"],
+            "actions": [
+                ["mqtt", "topic/one", "payload", 3],
+                ["fritz", "12345", "", 4],
+            ],
+        }
+        with patch.object(
+                routes_actions.db, "get_activity_devices",
+                return_value=[["Device", "mqtt/device"]]), \
+                patch.object(
+                    routes_actions.db, "get_heating_rooms",
+                    return_value=[]), \
+                patch.object(
+                    routes_actions.db, "get_activity_details",
+                    return_value=details):
+            response = self.client.get("/action/7")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data.count(
+                b'<fieldset class="w3-card-2 w3-white" data-row="action">'
+            ),
+            3,
+        )
+        self.assertIn(b'value="topic/one"', response.data)
+        self.assertIn(b'value="12345"', response.data)
 
     def test_activity_devices_include_database_heating_rooms(self):
         with patch.object(
@@ -338,7 +428,49 @@ class ActivityFormRouteTests(unittest.TestCase):
             ("rollo_last_move", "86400", "")
         ])
 
-    def test_save_activity_rejects_multiple_actions(self):
+    def test_save_activity_persists_multiple_actions(self):
+        submitted = []
+        with patch.object(
+                routes_actions.db, "save_activity",
+                side_effect=lambda *args, **kwargs:
+                submitted.append((args, kwargs)) or True):
+            response = self.client.post("/save_activity", data={
+                "a_name": "Rule",
+                "trigger_topic": "topic",
+                "trigger_min": "",
+                "trigger_max": "",
+                "action_type": ["mqtt", "fritz"],
+                "action_arg1": ["first/topic", "12345"],
+                "action_arg2": ["payload", ""],
+                "condition_type": "temp",
+                "condition_min": "20",
+                "condition_max": "",
+            })
+
+        self.assertEqual(response.status_code, 303)
+        args, kwargs = submitted[0]
+        self.assertEqual(args[5], [
+            ("mqtt", "first/topic", "payload"),
+            ("fritz", "12345", ""),
+        ])
+        self.assertTrue(kwargs["create"])
+
+    def test_save_activity_rejects_no_actions(self):
+        with patch.object(routes_actions.db, "save_activity") as save:
+            response = self.client.post("/save_activity", data={
+                "a_name": "Rule",
+                "trigger_topic": "topic",
+                "trigger_min": "",
+                "trigger_max": "",
+                "condition_type": "temp",
+                "condition_min": "20",
+                "condition_max": "",
+            })
+
+        self.assertEqual(response.status_code, 400)
+        save.assert_not_called()
+
+    def test_save_activity_rejects_incomplete_action_fields(self):
         with patch.object(routes_actions.db, "save_activity") as save:
             response = self.client.post("/save_activity", data={
                 "a_name": "Rule",
@@ -346,7 +478,7 @@ class ActivityFormRouteTests(unittest.TestCase):
                 "trigger_min": "",
                 "trigger_max": "",
                 "action_type": ["mqtt", "fritz"],
-                "action_arg1": ["first", "second"],
+                "action_arg1": ["only-one-value"],
                 "action_arg2": ["", ""],
                 "condition_type": "temp",
                 "condition_min": "20",
@@ -373,6 +505,46 @@ class ActivityFormRouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 400)
         save.assert_not_called()
+
+    def test_database_save_activity_persists_all_action_rows_in_transaction(self):
+        connection = MagicMock()
+        cursor = MagicMock()
+        connection.cursor.return_value = cursor
+
+        with patch.object(database, "get_connection", return_value=connection):
+            saved = database.save_activity(
+                7,
+                "Rule",
+                "mqtt/device",
+                "Description",
+                [("mqtt", "topic", "", "")],
+                [
+                    ("mqtt", "first/topic", "payload"),
+                    ("fritz", "12345", ""),
+                ],
+                [("temp", "20", "")],
+                create=True,
+                raum="Living room",
+                typ="Rollo",
+            )
+
+        self.assertTrue(saved)
+        action_inserts = [
+            call for call in cursor.execute.call_args_list
+            if "INSERT INTO activity_actions" in call.args[0]
+        ]
+        self.assertEqual(len(action_inserts), 2)
+        self.assertEqual(
+            [call.args[1] for call in action_inserts],
+            [
+                (7, "mqtt", "first/topic", "payload"),
+                (7, "fritz", "12345", ""),
+            ],
+        )
+        connection.commit.assert_called_once()
+        connection.rollback.assert_not_called()
+        cursor.close.assert_called_once()
+        connection.close.assert_called_once()
 
 
 if __name__ == "__main__":

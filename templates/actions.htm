@@ -42,6 +42,9 @@
                 <th class="optional-column" scope="col" data-sort-column="5" tabindex="0" aria-sort="none">Bedingungen
                   <i class="fa fa-sort sort-indicator" aria-hidden="true"></i>
                 </th>
+                <th class="optional-column" scope="col" data-sort-column="6" tabindex="0" aria-sort="none">Aktion
+                  <i class="fa fa-sort sort-indicator" aria-hidden="true"></i>
+                </th>
               </tr>
               <tr id="filterRow" class="filter-row" hidden>
                 <th scope="col">
@@ -63,6 +66,10 @@
                 <th class="optional-column" scope="col">
                   <input class="filter-text" type="search" data-filter-column="5" aria-label="Bedingungen filtern"
                     placeholder="Bedingungen filtern">
+                </th>
+                <th class="optional-column" scope="col">
+                  <input class="filter-text" type="search" data-filter-column="6" aria-label="Aktionen filtern"
+                    placeholder="Aktionen filtern">
                 </th>
               </tr>
             </thead>
@@ -91,6 +98,7 @@
                 <td>{{ item[5] }}</td>
                 <td>{% if item[3] %}{{ item[3] }}{% endif %}</td>
                 <td class="optional-column">{{ item[6]|join(", ") }}</td>
+                <td class="optional-column">{{ item[7]|join("; ") }}</td>
               </tr>
               {% endfor %}
             </tbody>

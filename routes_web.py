@@ -57,7 +57,9 @@ def heizung_status():
         return jsonify(rooms=db.get_heating_data())
     except Exception:
         logging.exception("Error loading heating status")
-        return jsonify(error="Heizungsdaten konnten nicht geladen werden."), 503
+        message = "Heizungsdaten konnten nicht geladen werden."
+        mqtt_handler.add_error(message)
+        return jsonify(error=message), 503
 
 
 @web_bp.route('/heizung/sollwert', methods=['POST'])
@@ -65,13 +67,16 @@ def heizung_sollwert():
     """Set a room's target temperature through MQTT."""
     room = request.form.get('room', '')
     if room not in _get_heating_rooms():
-        return _error_response("Unbekannter Heizungsraum"), 400
+        error = "Unbekannter Heizungsraum"
+        mqtt_handler.add_error(error)
+        return _error_response(error), 400
 
     target_value = request.form.get('target', '')
     try:
         target = float(target_value)
     except (TypeError, ValueError):
         error = "Bitte eine g\u00fcltige Solltemperatur eingeben."
+        mqtt_handler.add_error(error)
         return _render_top(heating_error=error), 400
 
     if (not math.isfinite(target)
@@ -79,6 +84,7 @@ def heizung_sollwert():
         error = (
             "Die Solltemperatur muss 0 oder zwischen 8 und 28 \u00b0C liegen."
         )
+        mqtt_handler.add_error(error)
         return _render_top(heating_error=error), 400
 
     if target != 0:
@@ -94,9 +100,9 @@ def heizung_sollwert():
         return redirect(url_for('web.top') + '#heizung', code=303)
     except Exception:
         logging.exception("Error publishing heating target for %s", room)
-        return _render_top(
-            heating_error="Solltemperatur konnte nicht gesetzt werden."
-        ), 502
+        error = "Solltemperatur konnte nicht gesetzt werden."
+        mqtt_handler.add_error(error)
+        return _render_top(heating_error=error), 502
 
 
 def _render_top(heating_error=None):
@@ -123,6 +129,7 @@ def _error_response(message):
     Returns:
         str: HTML error page
     """
+    mqtt_handler.add_error(message)
     return ('<!DOCTYPE html><html><head><meta charset="UTF-8">'
             '<title>Fehler</title></head>'
             '<body><h1>{}</h1></body></html>'.format(message))

@@ -165,10 +165,10 @@ def save_activity():
         condition_rows = _form_rows(
             "condition_type", "condition_min", "condition_max"
         )
-        if (len(trigger_rows) != 1 or len(action_rows) != 1 or
-                not condition_rows):
+        if len(trigger_rows) != 1 or not action_rows or not condition_rows:
             raise ValueError(
-                "Genau ein Trigger und eine Aktion sowie mindestens eine Bedingung sind erforderlich"
+                "Genau ein Trigger sowie mindestens eine Aktion und "
+                "eine Bedingung sind erforderlich"
             )
 
         for action_type, arg1, arg2 in action_rows:
@@ -403,6 +403,7 @@ def _error_response(message, status=200):
     Returns:
         tuple: HTML error page and HTTP status
     """
+    mqtt_handler.add_error(message)
     response = ('<!DOCTYPE html><html><head><meta charset="UTF-8">'
                 '<title>Fehler</title></head>'
                 '<body><h1>{}</h1></body></html>'.format(message))

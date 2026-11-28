@@ -75,6 +75,11 @@
       padding: 10px;
     }
 
+    [data-row="action"] [data-remove-row] {
+      justify-self: start;
+      margin-top: 12px;
+    }
+
     [data-row="condition"] label,
     [data-row="condition"] .typed-value label {
       margin-top: 0;
@@ -136,6 +141,9 @@
       </select>
       {{ typed_value("activity-form", "action_arg1", "Argument 1", item[1], "action-" ~ index ~ "-type", tag_values=tag_values, schema_argument="arg1") }}
       {{ typed_value("activity-form", "action_arg2", "Argument 2", item[2], "action-" ~ index ~ "-type", tag_values=tag_values, schema_argument="arg2") }}
+      <button class="w3-button w3-round w3-pale-red w3-text-red w3-margin-top" type="button" data-remove-row>
+        <i class="fas fa-minus" aria-hidden="true"></i> Aktion entfernen
+      </button>
     </fieldset>
     {%- endmacro %}
 
@@ -215,11 +223,20 @@
       </div>
 
       <h2 class="w3-text-teal">Aktion</h2>
-      <div data-rows="action">
-        {% for item in actions %}
-          {% if loop.first %}{{ action_row(loop.index0, item) }}{% endif %}
-        {% endfor %}
-      </div>
+      <fieldset>
+        <legend>Aktionen</legend>
+        <div data-rows="action">
+          {% for item in actions %}
+          {{ action_row(loop.index0, item) }}
+          {% endfor %}
+        </div>
+        <button class="w3-button w3-theme w3-round w3-margin-top" type="button" data-add-row="action">
+          <i class="fas fa-plus" aria-hidden="true"></i> Aktion hinzufügen
+        </button>
+      </fieldset>
+      <template data-row-template="action">
+        {{ action_row("__INDEX__", ("", "", "")) }}
+      </template>
 
       <fieldset>
     <legend>Bedingungen</legend>

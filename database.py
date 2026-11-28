@@ -319,7 +319,7 @@ def get_activities():
     """Fetch all activities (actions).
 
     Returns:
-        list: List of activity details, including their conditions
+        list: List of activity details, including their conditions and actions
     """
     activities = []
     try:
@@ -351,10 +351,28 @@ def get_activities():
             )
         cursor.close()
 
+        cursor = db_connection.cursor()
+        cursor.execute(
+            "SELECT id, typ, arg1, arg2 FROM activity_actions "
+            "ORDER BY id, lfdnr"
+        )
+        actions_by_activity = {}
+        for activity_id, action_type, arg1, arg2 in cursor:
+            values = [
+                str(value) for value in (arg1, arg2)
+                if value not in (None, "")
+            ]
+            action = action_type
+            if values:
+                action += " ({})".format(", ".join(values))
+            actions_by_activity.setdefault(activity_id, []).append(action)
+        cursor.close()
+
         for activity_id, name, description, activ, raum, typ in activity_rows:
             activities.append([
                 name, activity_id, activ, description or "", raum or "",
-                typ or "_", conditions_by_activity.get(activity_id, [])
+                typ or "_", conditions_by_activity.get(activity_id, []),
+                actions_by_activity.get(activity_id, [])
             ])
         db_connection.close()
     except mariadb.Error as err:
@@ -449,7 +467,8 @@ def get_activity_details(action_id):
         # Get actions for this activity
         cursor = db_connection.cursor()
         cursor.execute(
-            "SELECT lfdnr, typ, arg1, arg2 FROM activity_actions WHERE id='{}'".format(action_id))
+            "SELECT lfdnr, typ, arg1, arg2 FROM activity_actions "
+            "WHERE id='{}' ORDER BY lfdnr".format(action_id))
         result['actions'] = [[typ, arg1, arg2, lfdnr]
                              for lfdnr, typ, arg1, arg2 in cursor]
         cursor.close()
@@ -690,6 +709,14 @@ def save_activity(activity_id, name, device_id, description,
                   triggers, actions, conditions, create=False,
                   raum="", typ="_"):
     """Create or replace an activity and its trigger/action/condition rows."""
+    if len(triggers) != 1 or not actions or not conditions:
+        logging.warning(
+            "Cannot save activity %s without one trigger and at least "
+            "one action and condition",
+            activity_id,
+        )
+        return False
+
     db_connection = None
     cursor = None
     try:

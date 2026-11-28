@@ -84,6 +84,9 @@ class NavigationTests(unittest.TestCase):
             self.assertEqual(response.status_code, 200)
             self.assertIn(b"/static/site.css", response.data)
             self.assertIn(b'id="mySidebar"', response.data)
+            self.assertIn(b'id="fehler_meldung"', response.data)
+            self.assertIn(b'id="fehler_verlauf_dialog"', response.data)
+            self.assertIn(b"/static/error-history.js", response.data)
 
         for response in responses[1:]:
             self.assertIn(b"data-sortable-filterable", response.data)
