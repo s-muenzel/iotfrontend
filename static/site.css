@@ -490,6 +490,17 @@ body {
 	padding: 1rem 1.1rem 1.1rem;
 }
 
+.heating-target-line {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	white-space: nowrap;
+}
+
+.heating-target-line input {
+	width: 6rem;
+}
+
 .garage-button {
 	height: 46px;
 	font: 700 0.95rem "Roboto", sans-serif;
