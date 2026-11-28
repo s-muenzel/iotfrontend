@@ -171,3 +171,360 @@ body {
 		justify-content: flex-end;
 	}
 }
+
+/* Modern shutter and garage controls */
+.control-section {
+	margin: 2rem 0;
+}
+
+.section-heading {
+	margin-bottom: 1rem;
+}
+
+.section-heading h2 {
+	margin: 0;
+	font-size: 1.5rem;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+
+.device-card {
+	border: 1px solid rgba(0, 105, 92, 0.12);
+	border-radius: 20px;
+	background: linear-gradient(145deg, #fff, #f7fbfa);
+	box-shadow: 0 10px 30px rgba(31, 55, 51, 0.08);
+}
+
+.device-card__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 1rem 1.1rem 0.75rem;
+}
+
+.device-name {
+	color: #263b38;
+	font-size: 1.05rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.device-name:hover {
+	color: #00796b;
+}
+
+.position-label,
+.garage-status {
+	min-width: 4.5rem;
+	border-radius: 999px;
+	padding: 0.35rem 0.65rem;
+	background: #edf4f2;
+	color: #4f6662;
+	font-size: 0.78rem;
+	font-weight: 700;
+	text-align: center;
+}
+
+.shutter-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 1rem;
+}
+
+.shutter-card {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.shutter-window {
+	position: relative;
+	height: 168px;
+	margin: 0 1.1rem;
+	overflow: hidden;
+	border: 7px solid #fff;
+	border-radius: 12px;
+	background: linear-gradient(145deg, #b9d8d5, #70a6aa);
+	box-shadow: inset 0 0 18px rgba(35, 83, 79, 0.18),
+		0 6px 16px rgba(45, 69, 66, 0.12);
+}
+
+.shutter-window::after {
+	content: "";
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	width: 4px;
+	height: 100%;
+	background: rgba(255, 255, 255, 0.45);
+}
+
+.shutter-glass {
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0 28%, transparent 29%),
+		linear-gradient(315deg, rgba(255, 255, 255, 0.12) 0 20%, transparent 21%);
+}
+
+.shutter-blind {
+	position: absolute;
+	z-index: 2;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: var(--blind-height, 64%);
+	max-height: 92%;
+	overflow: hidden;
+	border-bottom: 2px solid #7b8990;
+	background:
+		repeating-linear-gradient(
+			to bottom,
+			#dce3e5 0,
+			#dce3e5 7px,
+			#9ba8ac 8px,
+			#aab5b8 11px
+		);
+	box-shadow: 0 5px 12px rgba(42, 58, 56, 0.22);
+	transition: height 700ms cubic-bezier(.22,.61,.36,1);
+}
+
+.shutter-sill {
+	position: absolute;
+	z-index: 3;
+	bottom: 0;
+	left: -4%;
+	width: 108%;
+	height: 10px;
+	border-radius: 4px 4px 0 0;
+	background: #edf1f0;
+	box-shadow: 0 -2px 5px rgba(54, 73, 70, 0.12);
+}
+
+.position-controls {
+	display: grid;
+	grid-template-columns: 42px minmax(74px, 1fr) 42px;
+	gap: 0.55rem;
+	align-items: center;
+	padding: 0.85rem 1.1rem 1.1rem;
+}
+
+.position-button,
+.garage-button {
+	border: 0;
+	border-radius: 12px;
+	cursor: pointer;
+	transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.position-button {
+	width: 42px;
+	height: 42px;
+	background: #eef4f3;
+	color: #00796b;
+	font-size: 0.95rem;
+}
+
+.position-button:hover,
+.position-button:focus-visible {
+	background: #00796b;
+	color: #fff;
+	box-shadow: 0 7px 14px rgba(0, 121, 107, 0.18);
+	transform: translateY(-1px);
+}
+
+.position-input {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 42px;
+	border: 1px solid #dce7e5;
+	border-radius: 12px;
+	background: #fff;
+	color: #60736f;
+}
+
+.position-input input {
+	width: 54px;
+	border: 0;
+	outline: 0;
+	background: transparent;
+	color: #263b38;
+	font: 700 0.95rem "Roboto", sans-serif;
+	text-align: right;
+}
+
+.garage-card {
+	max-width: 620px;
+	margin: 0 auto;
+	overflow: hidden;
+}
+
+.garage-status.is-open {
+	background: #e1f2e8;
+	color: #207b45;
+}
+
+.garage-status.is-closed {
+	background: #e9eef8;
+	color: #42628a;
+}
+
+.garage-status.is-unknown {
+	background: #f5ecd9;
+	color: #8a671e;
+}
+
+.garage-visual {
+	height: 260px;
+	margin: 0 1.1rem;
+	overflow: hidden;
+	border-radius: 14px;
+	background: linear-gradient(180deg, #dcebe9 0 66%, #edf1ef 66%);
+}
+
+.garage-house {
+	position: relative;
+	width: 82%;
+	height: 220px;
+	margin: 40px auto 0;
+	border: 8px solid #edf1f0;
+	border-bottom: 0;
+	border-radius: 8px 8px 0 0;
+	background: #cfd8d6;
+	box-shadow: 0 10px 20px rgba(47, 67, 64, 0.12);
+}
+
+.garage-door,
+.garage-opening {
+	position: absolute;
+	right: 12%;
+	bottom: 0;
+	left: 12%;
+	height: 82%;
+	border: 3px solid #7d8b89;
+	border-bottom: 0;
+	border-radius: 5px 5px 0 0;
+	transition: height 800ms cubic-bezier(.22,.61,.36,1),
+		top 800ms cubic-bezier(.22,.61,.36,1),
+		bottom 800ms cubic-bezier(.22,.61,.36,1),
+		opacity 400ms ease,
+		transform 800ms cubic-bezier(.22,.61,.36,1);
+}
+
+.garage-door {
+	z-index: 2;
+	display: grid;
+	grid-template-rows: repeat(4, 1fr);
+	overflow: hidden;
+	background: #eef1f0;
+}
+
+.garage-panel {
+	border-bottom: 1px solid #bdc8c6;
+	background: linear-gradient(180deg, #f8faf9, #dde5e3);
+}
+
+.garage-opening {
+	z-index: 1;
+	background: radial-gradient(circle at 50% 70%, #45504f 0 4%, #252c2b 65%);
+}
+
+.garage-open .garage-door {
+	top: 18%;
+	bottom: auto;
+	height: 8%;
+	opacity: 1;
+	transform: none;
+	border-bottom: 3px solid #7d8b89;
+}
+
+.garage-open .garage-opening {
+	height: 82%;
+}
+
+.garage-closed .garage-door {
+	top: 18%;
+	bottom: auto;
+	height: 82%;
+}
+
+.garage-unknown .garage-door {
+	top: 18%;
+	bottom: auto;
+	height: 82%;
+	animation: garage-pulse 1.8s ease-in-out infinite;
+}
+
+.garage-actions {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.75rem;
+	padding: 1rem 1.1rem 1.1rem;
+}
+
+.garage-button {
+	height: 46px;
+	font: 700 0.95rem "Roboto", sans-serif;
+}
+
+.garage-button i {
+	margin-right: 0.45rem;
+}
+
+.garage-button--open {
+	background: #e1f2e8;
+	color: #207b45;
+}
+
+.garage-button--close {
+	background: #edf1f0;
+	color: #4f6662;
+}
+
+.garage-status.is-command-sent,
+.garage-button.is-command-sent {
+	background: #00796b;
+	color: #fff;
+	box-shadow: 0 0 0 3px rgba(0, 121, 107, 0.18),
+		0 8px 18px rgba(0, 121, 107, 0.2);
+}
+
+.garage-button:hover,
+.garage-button:focus-visible {
+	transform: translateY(-1px);
+	box-shadow: 0 8px 16px rgba(47, 67, 64, 0.12);
+}
+
+@keyframes garage-pulse {
+	50% { opacity: 0.72; }
+}
+
+@media (max-width: 992px) {
+	.shutter-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 480px) {
+	.shutter-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.shutter-window {
+		height: 190px;
+	}
+
+	.garage-visual {
+		height: 220px;
+	}
+
+	.garage-house {
+		height: 185px;
+		margin-top: 35px;
+	}
+
+	.garage-actions {
+		grid-template-columns: 1fr;
+	}
+}

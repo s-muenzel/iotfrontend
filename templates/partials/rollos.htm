@@ -1,74 +1,46 @@
-<section data-poll-section="rollos">
-<h2 id="rollos">
-				Rolläden
-			</h2>
-			<div class="w3-container w3-cell w3-mobile">
-				<div class="w3-container w3-third">
-					<p><a id="L" href="http://rollo-bad.ar14.s-muenzel.de/">Bad</a></p>
-					<p><button class="w3-button w3-black" onclick="Rollo_Hoch('http://rollo-bad.ar14.s-muenzel.de/');">
-							<i class="fa fa-caret-up"></i></button>
-						<input type="number" min="0" max="100" value=""
-							onchange="Rollo_Wert('bad','http://rollo-bad.ar14.s-muenzel.de/');" id="rollo_bad_wert"
-							style="width:50px"></i>
-						<button class="w3-button w3-black"
-							onclick="Rollo_Runter('http://rollo-bad.ar14.s-muenzel.de/');">
-							<i class="fa fa-caret-down"></i></button>
-					</p>
-				</div>
-				<div class="w3-content w3-twothird" id="rollo_bad"
-					style="background-image:url('static/shutter-30.png');width:160px;height:160px; background-repeat:no-repeat;">
-				</div>
+<section class="control-section" data-poll-section="rollos">
+	<div class="section-heading">
+		<h2 id="rollos">Rolläden</h2>
+	</div>
+	<div class="shutter-grid">
+		{% set shutters = [
+			("bad", "Bad", "http://rollo-bad.ar14.s-muenzel.de/"),
+			("eva", "Eva", "http://rollo-eva.ar14.s-muenzel.de/"),
+			("sz", "Schlafzimmer", "http://rollo-sz.ar14.s-muenzel.de/"),
+			("tim", "Tim", "http://rollo-tim.ar14.s-muenzel.de/")
+		] %}
+		{% for key, name, url in shutters %}
+		<article class="device-card shutter-card">
+			<div class="device-card__header">
+				<a class="device-name" href="{{ url }}">{{ name }}</a>
+				<span class="position-label" id="rollo_{{ key }}_status">-- %</span>
 			</div>
-
-			<div class="w3-container w3-cell w3-mobile">
-				<div class="w3-container w3-third">
-					<p><a id="L" href="http://rollo-eva.ar14.s-muenzel.de/">Eva</a></p>
-					<p><button class="w3-button w3-black" onclick="Rollo_Hoch('http://rollo-eva.ar14.s-muenzel.de/');">
-							<i class="fa fa-caret-up"></i></button>
-						<input type="number" min="0" max="100" value=""
-							onchange="Rollo_Wert('eva','http://rollo-eva.ar14.s-muenzel.de/');" id="rollo_eva_wert"
-							style="width:50px"></i>
-						<button class="w3-button w3-black"
-							onclick="Rollo_Runter('http://rollo-eva.ar14.s-muenzel.de/');">
-							<i class="fa fa-caret-down"></i></button>
-					</p>
-				</div>
-				<div class="w3-container w3-twothird" id="rollo_eva"
-					style="background-image:url('static/shutter-30.png');width:160px;height:160px; background-repeat:no-repeat;">
-				</div>
+			<div class="shutter-window" id="rollo_{{ key }}" role="img"
+				aria-label="{{ name }} Rollladen" style="--opening:30%;--blind-height:64%">
+				<div class="shutter-glass"></div>
+				<div class="shutter-blind"></div>
+				<div class="shutter-sill"></div>
 			</div>
-
-			<div class="w3-container w3-cell w3-mobile">
-				<div class="w3-container w3-third">
-					<p><a id="L" href="http://rollo-sz.ar14.s-muenzel.de/">Schlafzimmer</a></p>
-					<p><button class="w3-button w3-black" onclick="Rollo_Hoch('http://rollo-sz.ar14.s-muenzel.de/');">
-							<i class="fa fa-caret-up"></i></button>
-						<input type="number" min="0" max="100" value=""
-							onchange="Rollo_Wert('sz','http://rollo-sz.ar14.s-muenzel.de/');" id="rollo_sz_wert"
-							style="width:50px"></i>
-						<button class="w3-button w3-black"
-							onclick="Rollo_Runter('http://rollo-sz.ar14.s-muenzel.de/');">
-							<i class="fa fa-caret-down"></i></button>
-					</p>
-				</div>
-				<div class="w3-container w3-twothird" id="rollo_sz"
-					style="background-image:url('static/shutter-30.png');width:160px;height:160px; background-repeat:no-repeat;">
-				</div>
-			</div>
-
-			<div class="w3-container w3-cell w3-mobile">
-				<div class="w3-container w3-third">
-					<p><a id="L" href="http://rollo-tim.ar14.s-muenzel.de/">Tim</a></p>
-					</p><button class="w3-button w3-black" onclick="Rollo_Hoch('http://rollo-tim.ar14.s-muenzel.de/');">
-						<i class="fa fa-caret-up"></i></button>
+			<div class="position-controls" aria-label="{{ name }} Position">
+				<button type="button" class="position-button"
+					onclick="Rollo_Hoch('{{ url }}', '{{ key }}');"
+					aria-label="{{ name }} hochfahren" title="Hochfahren">
+					<i class="fa fa-chevron-up" aria-hidden="true"></i>
+				</button>
+				<label class="position-input">
+					<span class="w3-hide">Position {{ name }}</span>
 					<input type="number" min="0" max="100" value=""
-						onchange="Rollo_Wert('tim','http://rollo-tim.ar14.s-muenzel.de/');" id="rollo_tim_wert"
-						style="width:50px"></i>
-					<button class="w3-button w3-black" onclick="Rollo_Runter('http://rollo-tim.ar14.s-muenzel.de/');">
-						<i class="fa fa-caret-down"></i></button></p>
-				</div>
-				<div class="w3-container w3-twothird" id="rollo_tim"
-					style="background-image:url('static/shutter-30.png');width:160px;height:160px; background-repeat:no-repeat;">
-				</div>
+						onchange="Rollo_Wert('{{ key }}','{{ url }}');"
+						id="rollo_{{ key }}_wert">
+					<span aria-hidden="true">%</span>
+				</label>
+				<button type="button" class="position-button"
+					onclick="Rollo_Runter('{{ url }}', '{{ key }}');"
+					aria-label="{{ name }} herunterfahren" title="Herunterfahren">
+					<i class="fa fa-chevron-down" aria-hidden="true"></i>
+				</button>
 			</div>
-			</section>
+		</article>
+		{% endfor %}
+	</div>
+</section>

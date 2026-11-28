@@ -1,15 +1,23 @@
-function Rollo_Hoch(zimmer_url) {
+function Rollo_Hoch(zimmer_url, zimmer) {
+	if (zimmer) {
+		document.getElementById("rollo_" + zimmer + "_wert").value = 100;
+		Rollo_Img(zimmer);
+	}
 	fahre_Rollo(zimmer_url, 100);
 }
 
-function Rollo_Runter(zimmer_url) {
+function Rollo_Runter(zimmer_url, zimmer) {
+	if (zimmer) {
+		document.getElementById("rollo_" + zimmer + "_wert").value = 0;
+		Rollo_Img(zimmer);
+	}
 	fahre_Rollo(zimmer_url, 0);
 }
 
 function Rollo_Wert(zimmer, zimmer_url) {
-	wert = document.getElementById("rollo_" + zimmer + "_wert").value;
+	var wert = document.getElementById("rollo_" + zimmer + "_wert").value;
 	fahre_Rollo(zimmer_url, wert);
-	Rollo_Img(zimmer); // auf aktive RÃ¼ckmeldung warten...
+	Rollo_Img(zimmer); // auf aktive RÃƒÆ’Ã‚Â¼ckmeldung warten...
 }
 
 function fahre_Rollo(rollo_url, pos) {
@@ -20,30 +28,17 @@ function fahre_Rollo(rollo_url, pos) {
 }
 
 function Rollo_Img(zimmer) {
-	wert = document.getElementById("rollo_" + zimmer + "_wert").value;
-	if (wert > 90) {
-		document.getElementById("rollo_" + zimmer).style.backgroundImage = 'url(static/shutter-0.png)';
-	} else if (wert > 80) {
-		document.getElementById("rollo_" + zimmer).style.backgroundImage = 'url(static/shutter-10.png)';
-	} else if (wert > 70) {
-		document.getElementById("rollo_" + zimmer).style.backgroundImage = 'url(static/shutter-20.png)';
-	} else if (wert > 60) {
-		document.getElementById("rollo_" + zimmer).style.backgroundImage = 'url(static/shutter-30.png)';
-	} else if (wert > 50) {
-		document.getElementById("rollo_" + zimmer).style.backgroundImage = 'url(static/shutter-40.png)';
-	} else if (wert > 40) {
-		document.getElementById("rollo_" + zimmer).style.backgroundImage = 'url(static/shutter-50.png)';
-	} else if (wert > 30) {
-		document.getElementById("rollo_" + zimmer).style.backgroundImage = 'url(static/shutter-60.png)';
-	} else if (wert > 20) {
-		document.getElementById("rollo_" + zimmer).style.backgroundImage = 'url(static/shutter-70.png)';
-	} else if (wert > 10) {
-		document.getElementById("rollo_" + zimmer).style.backgroundImage = 'url(static/shutter-80.png)';
-	} else if (wert > 0) {
-		document.getElementById("rollo_" + zimmer).style.backgroundImage = 'url(static/shutter-90.png)';
-	} else {
-		document.getElementById("rollo_" + zimmer).style.backgroundImage = 'url(static/shutter-100.png)';
-	}
+	var input = document.getElementById("rollo_" + zimmer + "_wert");
+	var visual = document.getElementById("rollo_" + zimmer);
+	var status = document.getElementById("rollo_" + zimmer + "_status");
+	var wert = Number(input.value);
+	if (!Number.isFinite(wert)) wert = 30;
+	wert = Math.max(0, Math.min(100, wert));
+	input.value = wert;
+	visual.style.setProperty("--opening", wert + "%");
+	visual.style.setProperty("--blind-height", (100 - wert) * 0.92 + "%");
+	visual.setAttribute("aria-label", visual.getAttribute("aria-label").replace(/, .*$/, "") + ", " + wert + " Prozent geÃƒÂ¶ffnet");
+	if (status) status.textContent = wert + " %";
 }
 
 function Werte_Init_Rollo() {

@@ -1,15 +1,36 @@
-<section data-poll-section="garage">
-<h2 id="garage">
-				Garage
-			</h2>
-			<div class="w3-container w3-cell w3-mobile">
-				<p><a href="http://192.168.2.97/">Garage</a></p>
-				<div class="w3-content w3-twothird" id="garage_tor"
-					style="background-image:url('static/unklar.png');width:300px;height:300px; background-repeat:no-repeat;">
+<section class="control-section" data-poll-section="garage">
+	<div class="section-heading">
+		<h2 id="garage">Garage</h2>
+	</div>
+	<article class="device-card garage-card">
+		<div class="device-card__header">
+			<a class="device-name" href="http://192.168.2.97/">Garagentor</a>
+			<span class="garage-status is-unknown" id="garage_status"
+				role="status" aria-live="polite">Unbekannt</span>
+		</div>
+		<div class="garage-visual garage-unknown" id="garage_tor" role="img"
+			aria-label="Garagentorstatus unbekannt">
+			<div class="garage-house">
+				<div class="garage-door">
+					<div class="garage-panel"></div>
+					<div class="garage-panel"></div>
+					<div class="garage-panel"></div>
+					<div class="garage-panel"></div>
 				</div>
-				<button class="w3-button w3-round-xlarge w3-green" id="B_Auf"
-					onclick="fahre_Garagentor('Auf');">Öffnen</button>
-				<button class="w3-button w3-round-xlarge w3-green" id="B_Zu"
-					onclick="fahre_Garagentor('Zu');">Schliessen</button>
+				<div class="garage-opening"></div>
 			</div>
-			</section>
+		</div>
+		<div class="garage-actions">
+			<button class="garage-button garage-button--open" id="B_Auf"
+				type="button" onclick="fahre_Garagentor('Auf');">
+				<i class="fa fa-arrow-up" aria-hidden="true"></i>
+				<span>Öffnen</span>
+			</button>
+			<button class="garage-button garage-button--close" id="B_Zu"
+				type="button" onclick="fahre_Garagentor('Zu');">
+				<i class="fa fa-arrow-down" aria-hidden="true"></i>
+				<span>Schliessen</span>
+			</button>
+		</div>
+	</article>
+</section>
