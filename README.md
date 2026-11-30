@@ -24,6 +24,11 @@ can be set in 0.5 degree increments from 8 to 28 degrees C.
 
 - `/iot.htm` lists network devices.
 - `/actions` lists configured automation rules; related routes manage them.
+- Activity triggers can use MQTT topics, daily times, or date/time bounds.
+  Date triggers are entered as Europe/Berlin local wall time with minute
+  precision and are stored as integer seconds from the UTC 2000-01-01 epoch.
+  Nonexistent local times during the spring DST change are rejected; repeated
+  local times during the autumn change resolve to the earlier occurrence.
 - `/historie.htm` is the placeholder page for the history of successfully
   applied rules.
 

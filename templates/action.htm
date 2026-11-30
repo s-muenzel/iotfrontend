@@ -113,6 +113,7 @@
         data-type-selector data-trigger-selector required>
         <option value="mqtt" {% if item[0] == "mqtt" %}selected{% endif %}>MQTT</option>
         <option value="time" {% if item[0] == "time" %}selected{% endif %}>Zeit</option>
+        <option value="date" {% if item[0] == "date" %}selected{% endif %}>Datum</option>
       </select>
       <label for="trigger-{{ index }}-topic" data-trigger-topic>
         Topic
@@ -120,6 +121,8 @@
           name="trigger_topic" value="{{ item[1] }}" list="trigger_list"
           data-type-selector required>
       </label>
+      <input type="hidden" name="trigger_topic" value=""
+        data-trigger-topic-fallback disabled>
       {{ typed_value("activity-form", "trigger_min", "Mindestwert", item[2], "trigger-" ~ index ~ "-topic", tag_values=tag_values, schema_argument="arg1") }}
       {{ typed_value("activity-form", "trigger_max", "Maximalwert", item[3], "trigger-" ~ index ~ "-topic", tag_values=tag_values, schema_argument="arg2") }}
     </fieldset>

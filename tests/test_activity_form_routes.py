@@ -217,6 +217,57 @@ class ActivityFormRouteTests(unittest.TestCase):
         self.assertIn(b'data-duration-days', response.data)
         self.assertIn(b'data-duration-time', response.data)
 
+    def test_create_and_edit_pages_render_date_trigger_controls(self):
+        with patch.object(
+                routes_actions.db, "get_activity_devices",
+                return_value=[]), \
+                patch.object(
+                    routes_actions.db, "get_heating_rooms",
+                    return_value=[]), \
+                patch.object(
+                    routes_actions.db, "get_triggers",
+                    return_value=[]):
+            create_response = self.client.get("/aktion/add")
+
+        details = {
+            "actionname": "Date rule",
+            "description": "",
+            "raum": "",
+            "typ": "_",
+            "devicename": "",
+            "geraetname": "unbekannt",
+            "trigger_liste": [],
+            "trigger": [["date", "", 0, 3600, 1]],
+            "cond_liste": [],
+            "conditions": [["temp", "20", "", 2]],
+            "action_liste": [],
+            "actions": [["mqtt", "topic", "value", 3]],
+        }
+        with patch.object(
+                routes_actions.db, "get_activity_devices",
+                return_value=[]), \
+                patch.object(
+                    routes_actions.db, "get_heating_rooms",
+                    return_value=[]), \
+                patch.object(
+                    routes_actions.db, "get_activity_details",
+                    return_value=details):
+            edit_response = self.client.get("/action/7")
+
+        for response in (create_response, edit_response):
+            self.assertEqual(response.status_code, 200)
+            self.assertIn(b'<option value="date"', response.data)
+            self.assertIn(b'data-typed-control="datetime-local"', response.data)
+            self.assertIn(b'data-trigger-topic-fallback', response.data)
+            self.assertIn(b'"input": "datetime-local"', response.data)
+
+        self.assertIn(
+            b'<option value="date" selected>Datum</option>',
+            edit_response.data
+        )
+        self.assertIn(b'value="2000-01-01T01:00"', edit_response.data)
+        self.assertIn(b'value="2000-01-01T02:00"', edit_response.data)
+
     def test_edit_page_renders_every_saved_action(self):
         details = {
             "actionname": "Rule",
@@ -384,6 +435,46 @@ class ActivityFormRouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 303)
         self.assertEqual(submitted[0][0][4], [("time", "", "82800", "3600")])
+
+    def test_save_activity_converts_date_trigger_bounds_for_create_and_edit(self):
+        submitted = []
+        with patch.object(
+                routes_actions.db, "get_next_activity_id",
+                return_value=23), \
+                patch.object(
+                    routes_actions.db, "save_activity",
+                    side_effect=lambda *args, **kwargs:
+                    submitted.append((args, kwargs)) or True):
+            for action_id in ("", "7"):
+                with self.subTest(action_id=action_id):
+                    data = {
+                        "actionid": action_id,
+                        "a_name": "Date rule",
+                        "trigger_type": "date",
+                        "trigger_topic": "",
+                        "trigger_min": "2000-01-01T01:00",
+                        "trigger_max": "2000-01-01T02:00",
+                        "action_type": "mqtt",
+                        "action_arg1": "topic",
+                        "action_arg2": "value",
+                        "condition_type": "temp",
+                        "condition_min": "20",
+                        "condition_max": "",
+                    }
+                    response = self.client.post("/save_activity", data=data)
+                    self.assertEqual(response.status_code, 303)
+
+        self.assertEqual(len(submitted), 2)
+        self.assertEqual(
+            submitted[0][0][4],
+            [("date", "", 0, 3600)]
+        )
+        self.assertEqual(
+            submitted[1][0][4],
+            [("date", "", 0, 3600)]
+        )
+        self.assertTrue(submitted[0][1]["create"])
+        self.assertFalse(submitted[1][1]["create"])
 
     def test_save_activity_rejects_time_trigger_seconds(self):
         with patch.object(routes_actions.db, "save_activity") as save:

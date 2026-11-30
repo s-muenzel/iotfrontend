@@ -4,7 +4,7 @@
       data-schema-argument="{{ schema_argument }}">
   <input type="hidden" form="{{ form_id }}" name="{{ parameter_name }}"
          value="{{ value }}" data-canonical-value disabled>
-  {% for input_kind in ('text', 'time', 'number', 'duration', 'tag') %}
+  {% for input_kind in ('text', 'time', 'datetime-local', 'number', 'duration', 'tag') %}
   <label data-typed-control="{{ input_kind }}" hidden>
     {{ label }}
     {% if input_kind == 'tag' %}

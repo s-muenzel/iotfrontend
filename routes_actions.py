@@ -10,6 +10,7 @@ from action_form import (
     TRIGGER_TYPES,
     TAG_BITS,
     build_type_schemas,
+    display_date_trigger,
     validate_action_type,
     validate_activity_category,
     validate_condition_type,
@@ -243,11 +244,20 @@ def action(action_id):
     try:
         details = db.get_activity_details(action_id)
         devices = _get_activity_devices()
+        triggers = [
+            [
+                trigger[0], trigger[1],
+                display_date_trigger(trigger[2]),
+                display_date_trigger(trigger[3]),
+                *trigger[4:],
+            ] if trigger[0] == "date" else trigger
+            for trigger in details['trigger']
+        ]
         type_schemas = build_type_schemas(
             list(ACTION_TYPES) + list(CONDITION_TYPES) +
             list(TRIGGER_TYPES) +
             details['cond_liste'] +
-            [item[1] for item in details['trigger'] if item[0] == "mqtt"] +
+            [item[1] for item in triggers if item[0] == "mqtt"] +
             [item[0] for item in details['actions']]
         )
         
@@ -257,7 +267,7 @@ def action(action_id):
             device=details['geraetname'],
             deviceid=details['devicename'],
             trigger_options=details['trigger_liste'],
-            triggers=details['trigger'],
+            triggers=triggers,
             condition_types=CONDITION_TYPES,
             conditions=details['conditions'],
             raum=details['raum'],

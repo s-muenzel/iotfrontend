@@ -7,8 +7,9 @@
     const triggerRow = field.closest("[data-row='trigger']");
     const triggerSelector = triggerRow &&
       triggerRow.querySelector("[data-trigger-selector]");
-    const selectedType = triggerSelector && triggerSelector.value === "time" ?
-      "time" : selector.value;
+    const selectedType = triggerSelector &&
+      ["time", "date"].includes(triggerSelector.value) ?
+      triggerSelector.value : selector.value;
     const argumentMatch = field.dataset.parameter.match(/(?:^a|_arg)([12])$/);
     const schemaArgument = field.dataset.schemaArgument ||
       (argumentMatch ? "arg" + argumentMatch[1] : "");
@@ -398,8 +399,11 @@
       const topic = row.querySelector("[data-trigger-topic]");
       const input = topic.querySelector("input");
       const usesMqtt = selector.value === "mqtt";
+      const fallback = row.querySelector("[data-trigger-topic-fallback]");
       topic.hidden = !usesMqtt;
       input.required = usesMqtt;
+      input.disabled = !usesMqtt;
+      fallback.disabled = usesMqtt;
     });
   }
 
