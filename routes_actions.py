@@ -194,7 +194,9 @@ def save_activity():
                 action_id, name, device_id, description,
                 trigger_rows, action_rows, condition_rows, create=is_new,
                 raum=raum, typ=activity_type):
-            # destination = "/actions" if is_new else "/action/{}".format(action_id)
+            reload_error = _reload_actions_or_error()
+            if reload_error is not None:
+                return reload_error
             destination = "/actions"
             return redirect(destination, code=303)
         return _error_response("Fehler beim Speichern der Regel")
@@ -212,6 +214,9 @@ def aktion_schalte_an_aus(action_id):
     
     try:
         if db.update_activity_status(action_id):
+            reload_error = _reload_actions_or_error()
+            if reload_error is not None:
+                return reload_error
             return redirect("/actions", code=307)
         else:
             return _error_response("Fehler beim Aktualisieren der Aktion")
@@ -229,6 +234,9 @@ def aktion_delete():
     
     try:
         if db.delete_activity(int(action_id)):
+            reload_error = _reload_actions_or_error()
+            if reload_error is not None:
+                return reload_error
             return redirect("/actions", code=307)
         else:
             return _error_response("Fehler beim Löschen der Aktion")
@@ -395,6 +403,14 @@ def submitchange():
 def reload_aktions():
     """Web handler for /reloadaktions - Reload actions."""
     logging.info("reloadaktions")
+    reload_error = _reload_actions_or_error()
+    if reload_error is not None:
+        return reload_error
+    return redirect("/actions", code=307)
+
+
+def _reload_actions_or_error():
+    """Request an action reload and return an error response if publishing fails."""
     try:
         mqtt_handler.reload_actions()
     except Exception:
@@ -402,7 +418,7 @@ def reload_aktions():
         return _error_response(
             "Aktionen konnten nicht neu geladen werden.", status=502
         )
-    return redirect("/actions", code=307)
+    return None
 
 
 def _error_response(message, status=200):

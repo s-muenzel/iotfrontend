@@ -11,6 +11,9 @@ class ActivityFormRouteTests(unittest.TestCase):
         app = Flask(__name__, template_folder="../templates")
         app.register_blueprint(routes_actions.actions_bp)
         self.client = app.test_client()
+        reload_patcher = patch.object(routes_actions.mqtt_handler, "reload_actions")
+        self.reload_actions = reload_patcher.start()
+        self.addCleanup(reload_patcher.stop)
 
     def test_actions_table_orders_columns_and_matches_sort_indicators(self):
         with patch.object(
@@ -48,6 +51,7 @@ class ActivityFormRouteTests(unittest.TestCase):
         self.assertIn(b'data-table-view="compact"', response.data)
         self.assertIn(b'data-table-view="complete"', response.data)
         self.assertIn(b'data-filter-toggle', response.data)
+        self.assertNotIn(b"/reloadaktions", response.data)
         trigger_position = response.data.index(
             b'<div class="condition-trigger"><strong>Trigger:</strong> mqtt (sensor/temp, 1, 0)</div>'
         )
@@ -388,6 +392,7 @@ class ActivityFormRouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 303)
         self.assertTrue(response.location.endswith("/actions"))
+        self.reload_actions.assert_called_once_with()
         args, kwargs = submitted[0]
         self.assertEqual(args[0], 23)
         self.assertEqual(args[4], [("mqtt", "topic/one", "", "")])
@@ -423,12 +428,33 @@ class ActivityFormRouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 303)
         self.assertTrue(response.location.endswith("/action/7"))
+        self.reload_actions.assert_called_once_with()
         args, kwargs = submitted[0]
         self.assertEqual(args[0], 7)
         self.assertEqual(args[5], [("mqtt", "topic", "value")])
         self.assertFalse(kwargs["create"])
         self.assertEqual(kwargs["raum"], "Office")
         self.assertEqual(kwargs["typ"], "Heizung")
+
+    def test_activity_status_toggle_reloads_actions(self):
+        with patch.object(
+                routes_actions.db, "update_activity_status",
+                return_value=True):
+            response = self.client.get("/aktion/SchalteUm/7")
+
+        self.assertEqual(response.status_code, 307)
+        self.assertTrue(response.location.endswith("/actions"))
+        self.reload_actions.assert_called_once_with()
+
+    def test_activity_delete_reloads_actions(self):
+        with patch.object(
+                routes_actions.db, "delete_activity",
+                return_value=True):
+            response = self.client.get("/aktiondelete?actionid=7")
+
+        self.assertEqual(response.status_code, 307)
+        self.assertTrue(response.location.endswith("/actions"))
+        self.reload_actions.assert_called_once_with()
 
     def test_save_activity_rejects_unknown_activity_type(self):
         with patch.object(routes_actions.db, "save_activity") as save:
