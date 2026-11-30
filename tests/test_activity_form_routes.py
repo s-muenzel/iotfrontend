@@ -200,6 +200,9 @@ class ActivityFormRouteTests(unittest.TestCase):
         for response in (create_response, edit_response):
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.data.count(b"<form"), 1)
+            self.assertIn(b'class="activity-form-buttons"', response.data)
+            self.assertIn(b'href="/actions">Abbruch</a>', response.data)
+            self.assertEqual(response.data.count(b'type="submit"'), 1)
             self.assertNotIn(b'data-add-row="trigger"', response.data)
             self.assertEqual(
                 response.data.count(

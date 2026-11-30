@@ -94,6 +94,13 @@
       margin-top: 0;
     }
 
+    .activity-form-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
   </style>
 {% endblock %}
 
@@ -256,16 +263,15 @@
         {{ condition_row("__INDEX__", ("", "", "")) }}
       </template>
 
-      <button class="w3-button w3-theme w3-round w3-margin-top" type="submit"
-        {% if not is_new %}data-dirty-save disabled{% endif %}>
-        <i class="fas fa-save" aria-hidden="true"></i>
-        {% if is_new %}Regel hinzufügen{% else %}Änderungen speichern{% endif %}
-      </button>
+      <div class="activity-form-buttons">
+        <button class="w3-button w3-theme w3-round" type="submit"
+          {% if not is_new %}data-dirty-save disabled{% endif %}>
+          <i class="fas fa-save" aria-hidden="true"></i>
+          {% if is_new %}Regel hinzufügen{% else %}Änderungen speichern{% endif %}
+        </button>
+        <a class="w3-button w3-light-grey w3-round" href="/actions">Abbruch</a>
+      </div>
     </form>
-
-    <p><a class="w3-button w3-light-grey w3-round" href="/actions">
-      <i class="fas fa-arrow-left" aria-hidden="true"></i> Zurück
-    </a></p>
   </main>
 {% endblock %}
 

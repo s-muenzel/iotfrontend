@@ -194,7 +194,8 @@ def save_activity():
                 action_id, name, device_id, description,
                 trigger_rows, action_rows, condition_rows, create=is_new,
                 raum=raum, typ=activity_type):
-            destination = "/actions" if is_new else "/action/{}".format(action_id)
+            # destination = "/actions" if is_new else "/action/{}".format(action_id)
+            destination = "/actions"
             return redirect(destination, code=303)
         return _error_response("Fehler beim Speichern der Regel")
     except ValueError as err:
