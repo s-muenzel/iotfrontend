@@ -14,7 +14,8 @@ body {
 }
 
 #fehler_verlauf_button[hidden],
-#fehler_meldung[hidden] {
+#fehler_meldung[hidden],
+.heating-target-line button[hidden] {
 	display: none;
 }
 

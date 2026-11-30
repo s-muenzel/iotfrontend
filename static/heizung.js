@@ -20,6 +20,7 @@ function Werte_Init_Heizung() {
 						temperature && temperature.target !== null
 							? temperature.target
 							: "";
+					targetInput.dataset.originalValue = targetInput.value;
 				}
 			});
 		})

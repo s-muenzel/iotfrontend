@@ -63,8 +63,18 @@
 		sectionObserver.observe(section);
 	});
 	document.querySelectorAll('[data-heating-room] [name="target"]').forEach(function (input) {
+		const form = input.form;
+		const submitButton = form.querySelector('[type="submit"]');
+		input.dataset.originalValue = input.value;
 		input.addEventListener("input", function () {
 			input.dataset.userEdited = "true";
+			submitButton.hidden = input.value === input.dataset.originalValue;
+		});
+		input.addEventListener("keydown", function (event) {
+			if (event.key === "Enter" && !submitButton.hidden) {
+				event.preventDefault();
+				form.requestSubmit(submitButton);
+			}
 		});
 	});
 	window.addEventListener("resize", function () {
