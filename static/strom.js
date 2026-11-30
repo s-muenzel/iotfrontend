@@ -38,24 +38,24 @@ function UpdatePfeile_Strom(data) {
 	document.getElementById("battery_fill").setAttribute("y", 10 + 70 * (1 - data.soc / 100));
 	document.getElementById("battery_p").textContent = ErzeugePText_Strom(data.p_battery);
 	document.getElementById("battery_arrow_lade").setAttribute(
-		"fill", data.p_battery > 0 ? "green" : "none"
+		"fill", data.p_battery >= 1 ? "green" : "none"
 	);
 	document.getElementById("battery_arrow_entlade").setAttribute(
-		"fill", data.p_battery < 0 ? "red" : "none"
+		"fill", data.p_battery <= -1 ? "red" : "none"
 	);
 	document.getElementById("solar_p").textContent = ErzeugePText_Strom(data.p_solar);
 	document.getElementById("solar_arrow_lade").setAttribute(
-		"fill", data.p_solar > 0 ? "green" : "none"
+		"fill", data.p_solar >= 1 ? "green" : "none"
 	);
 	document.getElementById("haus_p").textContent = ErzeugePText_Strom(data.p_haus);
 	document.getElementById("haus_arrow_lade").setAttribute(
-		"fill", data.p_haus > 0 ? "red" : "none"
+		"fill", data.p_haus >= 1 ? "red" : "none"
 	);
 	document.getElementById("grid_p").textContent = ErzeugePText_Strom(data.p_grid);
 	document.getElementById("grid_arrow_lade").setAttribute(
-		"fill", data.p_grid > 0 ? "red" : "none"
+		"fill", data.p_grid >= 1 ? "red" : "none"
 	);
 	document.getElementById("grid_arrow_entlade").setAttribute(
-		"fill", data.p_grid < 0 ? "green" : "none"
+		"fill", data.p_grid <= -1 ? "green" : "none"
 	);
 }
