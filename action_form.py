@@ -232,7 +232,7 @@ def _date_trigger_seconds(value):
     return int((earliest - _TRIGGER_EPOCH).total_seconds())
 
 
-def display_date_trigger(value):
+def display_date_trigger(value, date_format="%Y-%m-%dT%H:%M"):
     """Render UTC-2000 date-trigger seconds as Berlin local wall time."""
     instant = _TRIGGER_EPOCH + timedelta(seconds=int(value))
-    return instant.astimezone(_BERLIN_TIMEZONE).strftime("%Y-%m-%dT%H:%M")
+    return instant.astimezone(_BERLIN_TIMEZONE).strftime(date_format)

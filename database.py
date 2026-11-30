@@ -5,6 +5,69 @@ Handles all MySQL/MariaDB operations
 import logging
 import mysql.connector as mariadb
 
+from action_form import display_date_trigger
+from check_types import TAG_BITS
+
+
+def _format_activity_values(type_name, values):
+    values = [value for value in values if value not in (None, "")]
+    if not values:
+        return []
+
+    if type_name == "tag":
+        mask = int(values[0])
+        weekdays = "".join(
+            name[0] if mask & TAG_BITS[name] else "-"
+            for name in (
+                "Montag", "Dienstag", "Mittwoch", "Donnerstag",
+                "Freitag", "Samstag", "Sonntag"
+            )
+        )
+        qualifiers = [
+            label for name, label in (
+                ("Wochenende", "WE"),
+                ("Werktag", "WT"),
+                ("Feiertag", "FE"),
+            )
+            if mask & TAG_BITS[name]
+        ]
+        return [" ".join([weekdays] + qualifiers)]
+
+    if type_name in ("zeit", "time"):
+        return [
+            "{:02d}:{:02d}".format(
+                int(value) // 3600,
+                (int(value) % 3600) // 60
+            )
+            for value in values
+        ]
+
+    if type_name == "date":
+        return [
+            display_date_trigger(value, "%d.%m.%y %H:%M")
+            for value in values
+        ]
+
+    if type_name == "rollo_last_move":
+        formatted = []
+        for value in values:
+            seconds = int(value)
+            if seconds < 86400:
+                formatted.append(
+                    "{:02d}:{:02d}".format(
+                        seconds // 3600,
+                        (seconds % 3600) // 60
+                    )
+                )
+            else:
+                days = seconds // 86400
+                formatted.append("> {} {}".format(
+                    days, "Tag" if days == 1 else "Tage"
+                ))
+        return formatted
+
+    return [str(value) for value in values]
+
 
 def get_connection():
     """Create and return a MariaDB connection.
@@ -339,16 +402,33 @@ def get_activities():
         )
         conditions_by_activity = {}
         for activity_id, condition_type, minimum, maximum in cursor:
-            values = [
-                str(value) for value in (minimum, maximum)
-                if value not in (None, "")
-            ]
+            values = _format_activity_values(
+                condition_type, (minimum, maximum)
+            )
             condition = condition_type
             if values:
                 condition += " ({})".format(", ".join(values))
             conditions_by_activity.setdefault(activity_id, []).append(
                 condition
             )
+        cursor.close()
+
+        cursor = db_connection.cursor()
+        cursor.execute(
+            "SELECT id, typ, topic, min, max FROM activity_trigger "
+            "ORDER BY id, lfdnr"
+        )
+        triggers_by_activity = {}
+        for activity_id, trigger_type, topic, minimum, maximum in cursor:
+            values = (
+                [str(topic)] if topic not in (None, "") else []
+            ) + _format_activity_values(
+                trigger_type, (minimum, maximum)
+            )
+            trigger = trigger_type
+            if values:
+                trigger += " ({})".format(", ".join(values))
+            triggers_by_activity.setdefault(activity_id, []).append(trigger)
         cursor.close()
 
         cursor = db_connection.cursor()
@@ -372,7 +452,8 @@ def get_activities():
             activities.append([
                 name, activity_id, activ, description or "", raum or "",
                 typ or "_", conditions_by_activity.get(activity_id, []),
-                actions_by_activity.get(activity_id, [])
+                actions_by_activity.get(activity_id, []),
+                triggers_by_activity.get(activity_id, [])
             ])
         db_connection.close()
     except mariadb.Error as err:

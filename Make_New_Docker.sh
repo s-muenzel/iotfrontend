@@ -1,5 +1,4 @@
 #/bin/sh
-echo on
 
 LOGS_CMD=echo
 

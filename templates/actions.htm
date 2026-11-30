@@ -97,7 +97,12 @@
                 <td>{{ item[4] }}</td>
                 <td>{{ item[5] }}</td>
                 <td>{% if item[3] %}{{ item[3] }}{% endif %}</td>
-                <td class="optional-column">{{ item[6]|join(", ") }}</td>
+                <td class="optional-column">{%- for trigger in item[8] -%}
+                  <div class="condition-trigger">{{ trigger }}</div>
+                  {%- endfor -%}
+                  {%- for condition in item[6] -%}
+                  <div>{{ condition }}</div>
+                  {%- endfor %}</td>
                 <td class="optional-column">{{ item[7]|join("; ") }}</td>
               </tr>
               {% endfor %}

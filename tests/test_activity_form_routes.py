@@ -17,7 +17,8 @@ class ActivityFormRouteTests(unittest.TestCase):
                 routes_actions.db, "get_activities",
                 return_value=[[
                     "Rule", 7, 1, "Description", "Living room", "Rollo",
-                    ["temp (20, 25)"], ["mqtt (topic/one, payload)", "fritz (12345)"]
+                    ["temp (20, 25)"], ["mqtt (topic/one, payload)", "fritz (12345)"],
+                    ["mqtt (sensor/temp, 1, 0)"]
                 ]]):
             response = self.client.get("/actions")
 
@@ -47,7 +48,11 @@ class ActivityFormRouteTests(unittest.TestCase):
         self.assertIn(b'data-table-view="compact"', response.data)
         self.assertIn(b'data-table-view="complete"', response.data)
         self.assertIn(b'data-filter-toggle', response.data)
-        self.assertIn(b'class="optional-column">temp (20, 25)</td>', response.data)
+        trigger_position = response.data.index(
+            b'<div class="condition-trigger"><strong>Trigger:</strong> mqtt (sensor/temp, 1, 0)</div>'
+        )
+        condition_position = response.data.index(b"<div>temp (20, 25)</div>")
+        self.assertLess(trigger_position, condition_position)
         self.assertIn(
             b'class="optional-column">mqtt (topic/one, payload); fritz (12345)</td>',
             response.data
@@ -68,8 +73,18 @@ class ActivityFormRouteTests(unittest.TestCase):
         ])
         condition_cursor = MagicMock()
         condition_cursor.__iter__.return_value = iter([
-            (7, "temp", "20", "25"),
-            (7, "tag", "4", "0"),
+            (7, "zeit", "3660", "43200"),
+            (7, "tag", "885", "0"),
+            (7, "rollo_last_move", "86399", ""),
+            (8, "tag", "512", "0"),
+            (8, "tag", "128", "0"),
+            (8, "rollo_last_move", "86400", ""),
+        ])
+        trigger_cursor = MagicMock()
+        trigger_cursor.__iter__.return_value = iter([
+            (7, "mqtt", "sensor/temp", "1", "0"),
+            (7, "time", "", "3600", "7200"),
+            (8, "date", "", "0", "3600"),
         ])
         action_cursor = MagicMock()
         action_cursor.__iter__.return_value = iter([
@@ -81,14 +96,28 @@ class ActivityFormRouteTests(unittest.TestCase):
         connection.cursor.side_effect = [
             activity_cursor,
             condition_cursor,
+            trigger_cursor,
             action_cursor,
         ]
 
         with patch.object(database, "get_connection", return_value=connection):
             activities = database.get_activities()
 
-        self.assertEqual(activities[0][6], ["temp (20, 25)", "tag (4, 0)"])
-        self.assertEqual(activities[1][6], [])
+        self.assertEqual(activities[0][6], [
+            "zeit (01:01, 12:00)",
+            "tag (M-M-FSS WE FE)",
+            "rollo_last_move (23:59)",
+        ])
+        self.assertEqual(activities[1][6], [
+            "tag (------- FE)",
+            "tag (------- WT)",
+            "rollo_last_move (> 1 Tag)",
+        ])
+        self.assertEqual(activities[0][8], [
+            "mqtt (sensor/temp, 1, 0)",
+            "time (01:00, 02:00)",
+        ])
+        self.assertEqual(activities[1][8], ["date (01.01.00 01:00, 01.01.00 02:00)"])
         self.assertEqual(activities[0][7], [
             "mqtt (topic/one, payload)",
             "fritz (12345)",
@@ -101,11 +130,16 @@ class ActivityFormRouteTests(unittest.TestCase):
             condition_cursor.execute.call_args.args[0]
         )
         self.assertIn(
+            "FROM activity_trigger",
+            trigger_cursor.execute.call_args.args[0]
+        )
+        self.assertIn(
             "FROM activity_actions",
             action_cursor.execute.call_args.args[0]
         )
         activity_cursor.close.assert_called_once()
         condition_cursor.close.assert_called_once()
+        trigger_cursor.close.assert_called_once()
         action_cursor.close.assert_called_once()
         connection.close.assert_called_once()
 
@@ -114,7 +148,7 @@ class ActivityFormRouteTests(unittest.TestCase):
                 routes_actions.db, "get_activities",
                 return_value=[[
                     "No actions", 8, 0, "", None, "_",
-                    [], []
+                    [], [], []
                 ]]):
             response = self.client.get("/actions")
 

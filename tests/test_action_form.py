@@ -118,6 +118,10 @@ class ActionFormTests(unittest.TestCase):
     def test_displays_date_trigger_seconds_as_berlin_local_wall_time(self):
         self.assertEqual(display_date_trigger(0), "2000-01-01T01:00")
         self.assertEqual(display_date_trigger(3600), "2000-01-01T02:00")
+        self.assertEqual(
+            display_date_trigger(0, "%d.%m.%y %H:%M"),
+            "01.01.00 01:00"
+        )
 
     def test_resolves_ambiguous_date_trigger_to_earliest_occurrence(self):
         self.assertEqual(

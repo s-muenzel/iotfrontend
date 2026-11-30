@@ -187,6 +187,15 @@ body {
 	white-space: nowrap;
 }
 
+.data-table .condition-trigger {
+	display: block;
+	margin-bottom: 0.25rem;
+	padding: 0.1rem 0.35rem;
+	border-radius: 3px;
+	background: #e0f2f1;
+	color: #00695c;
+}
+
 @media (max-width: 992px) {
 	.site-main {
 		margin-left: 0;
