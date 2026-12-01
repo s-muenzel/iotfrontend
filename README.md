@@ -1,66 +1,99 @@
 # IoT Zentrale Frontend
 
-Flask web frontend for the home's IoT devices and services. The application
-shows weather and device status, controls roller shutters and lights, displays
-solar power and heating information, and provides activity management.
+Flask web application for monitoring and managing a home IoT installation.
+It displays weather and cistern data, device status, roller shutters, garage
+and light state, heating readings, and solar/house power. It also manages
+database-backed automation activities.
 
-## Dashboard
+## Technology
 
-The home page (`/`) contains the Wetter, Rollos, Garage, Leuchten, Wasser,
-Heizung, and Strom sections. Its navigation links scroll to each section.
-Dashboard markup is in `templates/top.htm`, with section content organized as
-Jinja partials in `templates/partials/`.
+- Python 3, Flask and Jinja2
+- MariaDB/MySQL through `mysql-connector-python`
+- MQTT through `paho-mqtt`
+- HTTP device endpoints
+- Docker for deployment
 
-Status requests are only polled while their section is visible:
+## Main capabilities
 
-- Rollos, Garage, Leuchten, and Strom: every 10 seconds.
-- Heizung: immediately when first visible, then every 5 minutes.
+- Dashboard at `/` with weather, shutters, garage, lights, cistern, heating,
+  and power sections.
+- IoT device and network consistency view at `/iot.htm`.
+- Activity create/edit/toggle/delete pages at `/actions` and `/action/<id>`.
+- JSON status and error-history endpoints.
+- MQTT and database-backed automation configuration.
 
-Heizung readings use the FRITZ!Box Smart Home API. The cached FRITZ!Box session
-is reused and logged out after 15 minutes without a request. Heating setpoints
-can be set in 0.5 degree increments from 8 to 28 degrees C.
+## Prerequisites
 
-## Other pages
-
-- `/iot.htm` lists network devices.
-- `/actions` lists configured automation rules; related routes manage them.
-- Activity triggers can use MQTT topics, daily times, or date/time bounds.
-  Date triggers are entered as Europe/Berlin local wall time with minute
-  precision and are stored as integer seconds from the UTC 2000-01-01 epoch.
-  Nonexistent local times during the spring DST change are rejected; repeated
-  local times during the autumn change resolve to the earlier occurrence.
-- `/historie.htm` is the placeholder page for the history of successfully
-  applied rules.
-
-There are no separate `/strom` or `/heizung` pages. Their content is part of
-the home dashboard. The dashboard uses `/status_s` for power data and
-`/heizung/status` to retrieve heating readings. Heating setpoints are submitted
-to `/heizung/sollwert`.
+- Python 3. A repository-specific minimum/maximum Python version is not
+  declared.
+- Access to the configured MariaDB database and MQTT broker.
+- Network access to the configured Shelly-style HTTP devices.
+- Privileged port 80 if running `python app.py` directly.
 
 ## Configuration
 
-The application reads configuration from `db.cnf`, `mq.cnf`, and `fritz.cnf`.
-Keep credentials private and do not commit real passwords.
+Copy or create these files locally:
 
-Example `fritz.cnf`:
+- `db.cnf`: MariaDB option file. The application selects database `iot`.
+- `mq.cnf`: MQTT broker host and port.
 
-```yaml
-fritz:
-  url: http://fritz.box
-  username: your-fritz-user
-  password: your-fritz-password
+The repository currently contains `db.cnf` and `mq.cnf`; keep real credentials
+out of source control. `db.cnf` uses a `[client]` section, for example:
+
+```ini
+[client]
+user=iot
+password=<password>
+host=192.168.2.41
+port=3306
 ```
 
-## Running
+`mq.cnf` is YAML:
 
-Install the Python dependencies from `requirements.txt`, provide the
-configuration files, then run:
+```yaml
+mqtt:
+  mqttserver: broker.example
+  mqttport: 1883
+```
+
+## Setup and run
 
 ```powershell
 python -m pip install -r requirements.txt
 python app.py
 ```
 
-The development server listens on port 80. The Docker image installs the same
-dependencies and copies the dashboard partials into Flask's
-`templates/partials/` directory.
+The development server listens on `0.0.0.0:80`. The application also exposes
+the Flask `app` object for WSGI-capable servers.
+
+## Tests
+
+```powershell
+python -m pytest -q
+```
+
+The suite uses `unittest`-style tests under `tests/` and pytest collection.
+See [Testing](docs/testing.md) for test organization and commands.
+
+## Repository structure
+
+- `app.py`: Flask application factory and MQTT lifecycle.
+- `routes_*.py`: Web and JSON route blueprints.
+- `database.py`: MariaDB queries and persistence.
+- `mqtt_handler.py`: MQTT client, solar state, and in-process error history.
+- `action_form.py`: Activity trigger/action/condition validation.
+- `check_types.py`: Shared condition ranges and tag bit values.
+- `netzwerk.py`: DHCP/DNS consistency checks.
+- `templates/`: Jinja pages and dashboard partials.
+- `static/`: JavaScript, CSS, and icons.
+- `tests/`: Unit and Flask route tests.
+
+## Detailed documentation
+
+- [Architecture](docs/architecture.md)
+- [Domain model](docs/domain.md)
+- [Development](docs/development.md)
+- [Testing](docs/testing.md)
+- [Interfaces](docs/interfaces.md)
+- [Security](docs/security.md)
+- [Deployment](docs/deployment.md)

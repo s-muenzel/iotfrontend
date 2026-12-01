@@ -3,7 +3,6 @@ import json
 import logging
 import urllib.request
 from flask import Blueprint, jsonify, request
-import modbus_handler
 import mqtt_handler
 
 status_bp = Blueprint('status', __name__)
@@ -124,7 +123,6 @@ def status_s():
     """Sendet die aktuellen Strom-Werte"""
     
     try:
-        # power_data = modbus_handler.get_power_status()
         power_data = mqtt_handler.get_solar_status()
         
         if power_data is None:

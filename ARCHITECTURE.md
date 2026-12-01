@@ -6,10 +6,8 @@
 iotfrontend/
 ├── app.py                    # Flask application entry point (45 lines)
 │
-├── modbus_config.py          # Modbus register definitions
 ├── database.py               # Database access layer (all SQL operations)
 ├── mqtt_handler.py           # MQTT client and messaging
-├── modbus_handler.py         # Modbus TCP communication
 │
 ├── routes_web.py             # Blueprint: Main web pages
 ├── routes_actions.py         # Blueprint: Activity/Action management
@@ -37,11 +35,9 @@ app.py (Entry Point)
 │
 routes_web.py ──→ database.py
 routes_actions.py ──→ database.py, mqtt_handler.py
-routes_status.py ──→ database.py, mqtt_handler.py, modbus_handler.py
+routes_status.py ──→ database.py, mqtt_handler.py
 │
 mqtt_handler.py ──→ (reads mq.cnf)
-modbus_handler.py
-modbus_config.py ──→ (standalone, enum definitions)
 database.py ──→ (reads db.cnf)
 ```
 
@@ -53,7 +49,6 @@ database.py ──→ (reads db.cnf)
 3. Handler imports and uses module functions:
    - `database.*` for DB queries
    - `mqtt_handler.*` for MQTT operations
-   - `modbus_handler.*` for hardware reads
 4. Response rendered using template or JSON
 
 ### MQTT Message Handling
@@ -96,19 +91,6 @@ mqtt_handler.init_mqtt()
 mqtt_handler.publish_message('topic', 'payload')
 ```
 
-### Using Modbus Handler
-```python
-import modbus_handler
-
-# Read power data
-data = modbus_handler.get_power_status()
-if data:
-    print(f"Solar: {data['p_solar']}W")
-    print(f"House: {data['p_haus']}W")
-    +grid
-    +batterie
-```
-
 ## Running the Application
 
 ```bash
@@ -131,15 +113,10 @@ python -c "import database as db; print(db.get_devices())"
 # Test MQTT module
 python -c "import mqtt_handler; mqtt_handler.init_mqtt()"
 
-# Test modbus module
-python -c "import modbus_handler; print(modbus_handler.get_power_status())"
-```
-
 ## Error Handling Strategy
 
 - **Database errors**: Caught, logged, return empty/default values
 - **MQTT errors**: Logged, non-blocking, application continues
-- **Modbus errors**: Caught, logged, return None
 - **HTTP errors**: Rendered as HTML error pages with descriptive messages
 
 ## Configuration Files

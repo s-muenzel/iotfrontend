@@ -202,7 +202,7 @@ def stop_mqtt():
 
 
 def get_solar_status():
-    """Get current solar status from Modbus handler.
+    """Get current solar status (via MQTT).
     
     Returns:
         dict: Dictionary with solar data or None if unavailable

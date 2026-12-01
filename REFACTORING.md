@@ -54,11 +54,6 @@ document base.
 - `database.py` contains database access, including weather, device, and
   activity data.
 - `mqtt_handler.py` manages the MQTT client and irrigation state.
-- `modbus_handler.py` and `modbus_config.py` provide Modbus-related
-  communication and register definitions.
-- `fritz_handler.py` handles FRITZ!Box authentication and Smart Home
-  thermostat requests. Its SID is retained and logged out after 15 minutes
-  without activity.
 - `netzwerk.py` contains network checks used by the device list.
 
 ## Important routes
@@ -82,5 +77,5 @@ The `Dockerfile` copies top-level templates to `/templates/`, dashboard
 partials to `/templates/partials/`, and static assets to `/static/`. Keep
 these paths aligned with the Jinja references in the templates.
 
-Configuration is read from `db.cnf`, `mq.cnf`, and `fritz.cnf`. Keep actual
+Configuration is read from `db.cnf` and `mq.cnf`. Keep actual
 credentials out of source control.
