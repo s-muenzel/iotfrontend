@@ -1,5 +1,15 @@
 # AGENTS.md
 
+## Source of truth
+
+The parent [Iot_Zentrale repository](../README.md) is the single source of truth
+for cross-service architecture, database contracts, shared data definitions,
+MQTT/interfaces, and system-wide decisions. Follow its [agent
+guidance](../AGENTS.md) and canonical documents. This file describes frontend
+implementation details only and does not override shared contracts. Propose
+shared contract changes in Iot_Zentrale first, then coordinate implementation
+updates here and in affected services.
+
 ## Repository orientation
 
 - `app.py`: create Flask app, register blueprints, initialize/stop MQTT.
