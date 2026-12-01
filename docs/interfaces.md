@@ -36,7 +36,9 @@ Legacy route actions such as `/add_condition`, `/submitchange`, and
 The database is MariaDB/MySQL at the host configured in `db.cnf`.
 `database.py` is the only source module with application SQL. It reads
 device/activity/heating/weather data and writes activity records.
-The repository does not contain a schema dump or migration mechanism.
+The shared schema baseline is maintained in the
+[Iot_Zentrale database contract](https://github.com/s-muenzel/Iot_Zentrale/blob/main/docs/database.md).
+This service repository does not maintain a separate migration history.
 
 ## MQTT
 

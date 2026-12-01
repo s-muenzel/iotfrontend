@@ -54,8 +54,11 @@ MariaDB is the primary durable store. SQL is centralized in `database.py`.
 Important tables and views referenced by code include `device`,
 `activities`, `activity_trigger`, `activity_actions`,
 `activity_conditions`, `mqtt_msgs`, `env_values`, `fritz_values`,
-and `Aktivitaeten`. Schema migrations and DDL are not included in this
-repository.
+and `Aktivitaeten`. The shared schema baseline and migration policy are
+maintained in the
+[Iot_Zentrale database contract](https://github.com/s-muenzel/Iot_Zentrale/blob/main/docs/database.md);
+this service repository does not define local migration scripts or maintain a
+separate migration history.
 
 The MQTT solar cache and error history are process-local. Restarting the
 worker loses those values. The heating room cache is process-local for the
