@@ -97,3 +97,11 @@ See [Testing](docs/testing.md) for test organization and commands.
 - [Interfaces](docs/interfaces.md)
 - [Security](docs/security.md)
 - [Deployment](docs/deployment.md)
+
+## Shared contracts
+
+Cross-service architecture, database schema, shared data definitions, MQTT
+interfaces, and coding guidelines are maintained in the
+[Iot_Zentrale contract repository](https://github.com/s-muenzel/Iot_Zentrale).
+Update and review shared contracts there before changing their implementation
+in this service.
