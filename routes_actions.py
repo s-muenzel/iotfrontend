@@ -11,6 +11,7 @@ from action_form import (
     TAG_BITS,
     build_type_schemas,
     display_date_trigger,
+    validate_activity_action_arguments,
     validate_action_type,
     validate_activity_category,
     validate_condition_type,
@@ -49,10 +50,12 @@ def aktion_add():
     try:
         devices = _get_activity_devices()
         triggers = db.get_triggers()
+        activity_options = db.get_activity_options()
         action_types = list(ACTION_TYPES)
         condition_types = list(CONDITION_TYPES)
         type_schemas = build_type_schemas(
-            action_types + condition_types + list(TRIGGER_TYPES) + triggers
+            action_types + condition_types + list(TRIGGER_TYPES) + triggers,
+            activity_options=activity_options,
         )
         
         return render_template(
@@ -107,7 +110,14 @@ def add_aktion():
         
         validate_action_type(ak_typ)
         validate_activity_category(activity_type)
-        validate_typed_arguments(ak_typ, (ak_arg1, ak_arg2))
+        if ak_typ == "activity":
+            activity_options = db.get_activity_options()
+            validate_activity_action_arguments(
+                (ak_arg1, ak_arg2),
+                [activity_id for activity_id, _ in activity_options],
+            )
+        else:
+            validate_typed_arguments(ak_typ, (ak_arg1, ak_arg2))
         trigger = validate_trigger("mqtt", t_topic, t_min, t_max)
         validate_condition_type(c_typ)
         validate_typed_arguments(c_typ, (c_arg1, c_arg2))
@@ -172,9 +182,20 @@ def save_activity():
                 "eine Bedingung sind erforderlich"
             )
 
+        activity_ids = None
         for action_type, arg1, arg2 in action_rows:
             validate_action_type(action_type)
-            validate_typed_arguments(action_type, (arg1, arg2))
+            if action_type == "activity":
+                if activity_ids is None:
+                    activity_ids = [
+                        activity_id
+                        for activity_id, _ in db.get_activity_options()
+                    ]
+                validate_activity_action_arguments(
+                    (arg1, arg2), activity_ids
+                )
+            else:
+                validate_typed_arguments(action_type, (arg1, arg2))
 
         for condition_type, arg1, arg2 in condition_rows:
             validate_condition_type(condition_type)
@@ -253,6 +274,7 @@ def action(action_id):
     try:
         details = db.get_activity_details(action_id)
         devices = _get_activity_devices()
+        activity_options = db.get_activity_options()
         triggers = [
             [
                 trigger[0], trigger[1],
@@ -267,7 +289,8 @@ def action(action_id):
             list(TRIGGER_TYPES) +
             details['cond_liste'] +
             [item[1] for item in triggers if item[0] == "mqtt"] +
-            [item[0] for item in details['actions']]
+            [item[0] for item in details['actions']],
+            activity_options=activity_options,
         )
         
         return render_template(

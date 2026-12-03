@@ -14,6 +14,11 @@ class ActivityFormRouteTests(unittest.TestCase):
         reload_patcher = patch.object(routes_actions.mqtt_handler, "reload_actions")
         self.reload_actions = reload_patcher.start()
         self.addCleanup(reload_patcher.stop)
+        activity_options_patcher = patch.object(
+            routes_actions.db, "get_activity_options", return_value=[]
+        )
+        self.get_activity_options = activity_options_patcher.start()
+        self.addCleanup(activity_options_patcher.stop)
 
     def test_actions_table_orders_columns_and_matches_sort_indicators(self):
         with patch.object(
@@ -147,6 +152,25 @@ class ActivityFormRouteTests(unittest.TestCase):
         action_cursor.close.assert_called_once()
         connection.close.assert_called_once()
 
+    def test_database_returns_activity_options_in_name_order(self):
+        cursor = MagicMock()
+        cursor.__iter__.return_value = iter([
+            (12, "Home"),
+            (13, "Away"),
+        ])
+        connection = MagicMock()
+        connection.cursor.return_value = cursor
+
+        with patch.object(database, "get_connection", return_value=connection):
+            options = database.get_activity_options()
+
+        self.assertEqual(options, [(12, "Home"), (13, "Away")])
+        cursor.execute.assert_called_once_with(
+            "SELECT id, name FROM activities ORDER BY name, id"
+        )
+        cursor.close.assert_called_once_with()
+        connection.close.assert_called_once_with()
+
     def test_actions_table_handles_activity_without_action_rows(self):
         with patch.object(
                 routes_actions.db, "get_activities",
@@ -257,6 +281,57 @@ class ActivityFormRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'data-duration-days', response.data)
         self.assertIn(b'data-duration-time', response.data)
+
+    def test_create_and_edit_forms_offer_named_activity_action_choices(self):
+        activity_options = [(12, "Home"), (13, "Away")]
+        self.get_activity_options.return_value = activity_options
+        with patch.object(
+                routes_actions.db, "get_activity_devices",
+                return_value=[]), \
+                patch.object(
+                    routes_actions.db, "get_heating_rooms",
+                    return_value=[]), \
+                patch.object(
+                    routes_actions.db, "get_triggers",
+                    return_value=[]):
+            create_response = self.client.get("/aktion/add")
+
+        details = {
+            "actionname": "Rule",
+            "description": "",
+            "raum": "",
+            "typ": "_",
+            "devicename": "",
+            "geraetname": "unbekannt",
+            "trigger_liste": [],
+            "trigger": [["mqtt", "topic", "", "", 1]],
+            "cond_liste": [],
+            "conditions": [["temp", "20", "", 2]],
+            "action_liste": [],
+            "actions": [["activity", "12", "set-inactive", 3]],
+        }
+        with patch.object(
+                routes_actions.db, "get_activity_devices",
+                return_value=[]), \
+                patch.object(
+                    routes_actions.db, "get_heating_rooms",
+                    return_value=[]), \
+                patch.object(
+                    routes_actions.db, "get_activity_details",
+                    return_value=details):
+            edit_response = self.client.get("/action/7")
+
+        for response in (create_response, edit_response):
+            self.assertEqual(response.status_code, 200)
+            self.assertIn(b'"12": "Home"', response.data)
+            self.assertIn(b'"13": "Away"', response.data)
+            self.assertIn(b'"set-active": "set-active"', response.data)
+            self.assertIn(b'"set-inactive": "set-inactive"', response.data)
+            self.assertIn(b'"delete": "delete"', response.data)
+            self.assertIn(b'<option value="activity"', response.data)
+
+        self.assertIn(b'value="12"', edit_response.data)
+        self.assertIn(b'value="set-inactive"', edit_response.data)
 
     def test_create_and_edit_pages_render_date_trigger_controls(self):
         with patch.object(
@@ -608,6 +683,51 @@ class ActivityFormRouteTests(unittest.TestCase):
             ("fritz", "12345", ""),
         ])
         self.assertTrue(kwargs["create"])
+
+    def test_save_activity_persists_activity_action(self):
+        self.get_activity_options.return_value = [(12, "Home")]
+        with patch.object(
+                routes_actions.db, "save_activity", return_value=True) as save:
+            response = self.client.post("/save_activity", data={
+                "a_name": "Rule",
+                "trigger_topic": "topic",
+                "trigger_min": "",
+                "trigger_max": "",
+                "action_type": "activity",
+                "action_arg1": "12",
+                "action_arg2": "set-active",
+                "condition_type": "temp",
+                "condition_min": "20",
+                "condition_max": "",
+            })
+
+        self.assertEqual(response.status_code, 303)
+        save.assert_called_once()
+        self.assertEqual(save.call_args.args[5], [
+            ("activity", "12", "set-active"),
+        ])
+
+    def test_save_activity_rejects_unknown_activity_action_arguments(self):
+        self.get_activity_options.return_value = [(12, "Home")]
+        for target, command in (("99", "set-active"), ("12", "activate")):
+            with self.subTest(target=target, command=command), \
+                    patch.object(
+                        routes_actions.db, "save_activity") as save:
+                response = self.client.post("/save_activity", data={
+                    "a_name": "Rule",
+                    "trigger_topic": "topic",
+                    "trigger_min": "",
+                    "trigger_max": "",
+                    "action_type": "activity",
+                    "action_arg1": target,
+                    "action_arg2": command,
+                    "condition_type": "temp",
+                    "condition_min": "20",
+                    "condition_max": "",
+                })
+
+            self.assertEqual(response.status_code, 400)
+            save.assert_not_called()
 
     def test_save_activity_rejects_no_actions(self):
         with patch.object(routes_actions.db, "save_activity") as save:

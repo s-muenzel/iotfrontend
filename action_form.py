@@ -20,7 +20,8 @@ CONDITION_TYPES = (
 )
 
 # Keep in sync with the keys in iotcontroler/controler.py:ACTION_FUNCTIONS.
-ACTION_TYPES = ("mqtt", "fritz", "http")
+ACTION_TYPES = ("mqtt", "fritz", "http", "activity")
+ACTIVITY_ACTION_COMMANDS = ("set-active", "set-inactive", "delete")
 TRIGGER_TYPES = ("mqtt", "time", "date")
 ACTIVITY_CATEGORIES = ("_", "Rollo", "Heizung", "Leuchte")
 
@@ -47,7 +48,7 @@ _TAG_INCOMPATIBLE_COMBINATIONS = (
 )
 
 
-def build_type_schemas(types):
+def build_type_schemas(types, activity_options=()):
     """Build the form schema for known types, including special input types."""
     type_names = set(types) | set(CHECK_TYPE_RANGES) | set(TRIGGER_TYPES)
     schemas = {}
@@ -61,6 +62,25 @@ def build_type_schemas(types):
                     "incompatible": _TAG_INCOMPATIBLE_COMBINATIONS,
                 },
                 "arg2": {"input": "none"},
+            }
+            continue
+
+        if type_name == "activity":
+            schemas[type_name] = {
+                "arg1": {
+                    "input": "select",
+                    "options": {
+                        str(activity_id): name
+                        for activity_id, name in activity_options
+                    },
+                },
+                "arg2": {
+                    "input": "select",
+                    "options": {
+                        command: command
+                        for command in ACTIVITY_ACTION_COMMANDS
+                    },
+                },
             }
             continue
 
@@ -170,6 +190,21 @@ def validate_action_type(type_name):
     """Reject action types that are not supported by the controller."""
     if type_name not in ACTION_TYPES:
         raise ValueError("Select a valid action type")
+
+
+def validate_activity_action_arguments(values, activity_ids):
+    """Validate an activity target and one of its supported commands."""
+    activity_id, command = values
+    try:
+        target_id = int(activity_id)
+    except (TypeError, ValueError):
+        raise ValueError("Select an existing activity") from None
+
+    if target_id <= 0 or str(target_id) not in {
+            str(candidate_id) for candidate_id in activity_ids}:
+        raise ValueError("Select an existing activity")
+    if command not in ACTIVITY_ACTION_COMMANDS:
+        raise ValueError("Select a valid activity action command")
 
 
 def validate_activity_category(category):

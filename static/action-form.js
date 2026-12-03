@@ -91,13 +91,32 @@
       }
       inputs.forEach(function (input) {
         input.disabled = !active || canonical.disabled;
-        input.required = active && schema.input === "tag";
-        if (schema.input !== "tag") {
+        input.required = active &&
+          ["tag", "select"].includes(schema.input);
+        if (!["tag", "select"].includes(schema.input)) {
           input.setCustomValidity("");
         }
       });
       const input = inputs[0];
-      if (active && schema.input === "duration") {
+      if (active && schema.input === "select") {
+        const selectedValue = canonical.value;
+        input.replaceChildren();
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Bitte auswählen";
+        input.appendChild(placeholder);
+        Object.entries(schema.options || {}).forEach(function (entry) {
+          const option = document.createElement("option");
+          option.value = entry[0];
+          option.textContent = entry[1];
+          input.appendChild(option);
+        });
+        input.value = selectedValue;
+        if (input.value !== selectedValue) {
+          input.value = "";
+          canonical.value = "";
+        }
+      } else if (active && schema.input === "duration") {
         const daysInput = label.querySelector("[data-duration-days]");
         const timeInput = label.querySelector("[data-duration-time]");
         if (daysInput && timeInput) {

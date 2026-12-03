@@ -2,10 +2,12 @@ import unittest
 
 from action_form import (
     ACTION_TYPES,
+    ACTIVITY_ACTION_COMMANDS,
     CONDITION_TYPES,
     build_type_schemas,
     display_date_trigger,
     validate_action_type,
+    validate_activity_action_arguments,
     validate_condition_type,
     validate_trigger,
     validate_typed_arguments,
@@ -39,6 +41,22 @@ class ActionFormTests(unittest.TestCase):
             1
         )
         self.assertEqual(schemas["tag"]["arg2"], {"input": "none"})
+
+    def test_builds_activity_action_selectors(self):
+        schemas = build_type_schemas(
+            ["activity"], activity_options=[(7, "Away"), (12, "Home")]
+        )
+
+        self.assertEqual(schemas["activity"]["arg1"], {
+            "input": "select",
+            "options": {"7": "Away", "12": "Home"},
+        })
+        self.assertEqual(schemas["activity"]["arg2"], {
+            "input": "select",
+            "options": {
+                command: command for command in ACTIVITY_ACTION_COMMANDS
+            },
+        })
 
     def test_accepts_valid_numeric_values(self):
         validate_typed_arguments("temp", ("-10.5", "50"))
@@ -85,11 +103,25 @@ class ActionFormTests(unittest.TestCase):
             validate_condition_type("not_a_condition")
 
     def test_action_types_match_controller_registry(self):
-        self.assertEqual(ACTION_TYPES, ("mqtt", "fritz", "http"))
+        self.assertEqual(ACTION_TYPES, ("mqtt", "fritz", "http", "activity"))
         validate_action_type("mqtt")
         validate_action_type("fritz")
+        validate_action_type("activity")
         with self.assertRaises(ValueError):
             validate_action_type("not_an_action")
+
+    def test_validates_activity_action_target_and_command(self):
+        validate_activity_action_arguments(
+            ("7", "set-inactive"), [7, 12]
+        )
+        with self.assertRaisesRegex(ValueError, "existing activity"):
+            validate_activity_action_arguments(
+                ("99", "set-active"), [7, 12]
+            )
+        with self.assertRaisesRegex(ValueError, "action command"):
+            validate_activity_action_arguments(
+                ("7", "activate"), [7, 12]
+            )
 
     def test_validates_and_normalizes_time_triggers(self):
         self.assertEqual(

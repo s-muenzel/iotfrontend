@@ -462,6 +462,22 @@ def get_activities():
     return activities
 
 
+def get_activity_options():
+    """Return all activity IDs and names for activity action selectors."""
+    db_connection = None
+    cursor = None
+    try:
+        db_connection = get_connection()
+        cursor = db_connection.cursor()
+        cursor.execute("SELECT id, name FROM activities ORDER BY name, id")
+        return list(cursor)
+    finally:
+        if cursor:
+            cursor.close()
+        if db_connection:
+            db_connection.close()
+
+
 def get_activity_details(action_id):
     """Fetch detailed information for a specific activity.
 
