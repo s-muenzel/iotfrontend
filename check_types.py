@@ -29,4 +29,6 @@ CHECK_TYPE_RANGES = {
     "rollo_pos": ((0, 100),),
     "rollo_mode": ((0, 1),),
     "rollo_last_move": ((0, 86399000),),
+    "garage_status": ((0, 1),),
+    "garage_last_move": ((0, 86399000),),
 }

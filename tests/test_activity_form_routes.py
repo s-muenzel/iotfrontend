@@ -85,6 +85,8 @@ class ActivityFormRouteTests(unittest.TestCase):
             (7, "zeit", "3660", "43200"),
             (7, "tag", "885", "0"),
             (7, "rollo_last_move", "86399", ""),
+            (7, "garage_status", "0", "0"),
+            (7, "garage_last_move", "86400", "172800"),
             (8, "tag", "512", "0"),
             (8, "tag", "128", "0"),
             (8, "rollo_last_move", "86400", ""),
@@ -116,6 +118,8 @@ class ActivityFormRouteTests(unittest.TestCase):
             "zeit (01:01, 12:00)",
             "tag (M-M-FSS WE FE)",
             "rollo_last_move (23:59)",
+            "garage_status (Offen)",
+            "garage_last_move (> 1 Tag, > 2 Tage)",
         ])
         self.assertEqual(activities[1][6], [
             "tag (------- FE)",
@@ -281,6 +285,24 @@ class ActivityFormRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'data-duration-days', response.data)
         self.assertIn(b'data-duration-time', response.data)
+
+    def test_create_page_offers_garage_condition_inputs(self):
+        with patch.object(
+                routes_actions.db, "get_activity_devices",
+                return_value=[]), \
+                patch.object(
+                    routes_actions.db, "get_heating_rooms",
+                    return_value=[]), \
+                patch.object(
+                    routes_actions.db, "get_triggers",
+                    return_value=[]):
+            response = self.client.get("/aktion/add")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"garage_status", response.data)
+        self.assertIn(b'"0": "Offen"', response.data)
+        self.assertIn(b'"1": "Zu"', response.data)
+        self.assertIn(b"garage_last_move", response.data)
 
     def test_create_and_edit_forms_offer_named_activity_action_choices(self):
         activity_options = [(12, "Home"), (13, "Away")]
@@ -655,6 +677,73 @@ class ActivityFormRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 303)
         self.assertEqual(submitted[0][0][6], [
             ("rollo_last_move", "86400", "")
+        ])
+
+    def test_save_activity_persists_garage_status_with_zero_maximum(self):
+        submitted = []
+        with patch.object(
+                routes_actions.db, "save_activity",
+                side_effect=lambda *args, **kwargs:
+                submitted.append((args, kwargs)) or True):
+            response = self.client.post("/save_activity", data={
+                "a_name": "Garage rule",
+                "trigger_topic": "topic",
+                "trigger_min": "",
+                "trigger_max": "",
+                "action_type": "mqtt",
+                "action_arg1": "topic",
+                "action_arg2": "value",
+                "condition_type": "garage_status",
+                "condition_min": "0",
+                "condition_max": "",
+            })
+
+        self.assertEqual(response.status_code, 303)
+        self.assertEqual(submitted[0][0][6], [
+            ("garage_status", "0", "0")
+        ])
+
+    def test_save_activity_rejects_invalid_garage_status(self):
+        with patch.object(
+                routes_actions.db, "save_activity", return_value=True) as save:
+            response = self.client.post("/save_activity", data={
+                "a_name": "Garage rule",
+                "trigger_topic": "topic",
+                "trigger_min": "",
+                "trigger_max": "",
+                "action_type": "mqtt",
+                "action_arg1": "topic",
+                "action_arg2": "value",
+                "condition_type": "garage_status",
+                "condition_min": "2",
+                "condition_max": "",
+            })
+
+        self.assertEqual(response.status_code, 400)
+        save.assert_not_called()
+
+    def test_save_activity_accepts_garage_last_move_duration(self):
+        submitted = []
+        with patch.object(
+                routes_actions.db, "save_activity",
+                side_effect=lambda *args, **kwargs:
+                submitted.append((args, kwargs)) or True):
+            response = self.client.post("/save_activity", data={
+                "a_name": "Garage movement rule",
+                "trigger_topic": "topic",
+                "trigger_min": "",
+                "trigger_max": "",
+                "action_type": "mqtt",
+                "action_arg1": "topic",
+                "action_arg2": "value",
+                "condition_type": "garage_last_move",
+                "condition_min": "86400",
+                "condition_max": "172800",
+            })
+
+        self.assertEqual(response.status_code, 303)
+        self.assertEqual(submitted[0][0][6], [
+            ("garage_last_move", "86400", "172800")
         ])
 
     def test_save_activity_persists_multiple_actions(self):

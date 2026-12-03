@@ -40,11 +40,16 @@ erDiagram
 Supported condition names are defined in `action_form.py` and mirrored by
 `check_types.py`:
 `tag`, `zeit`, `hell`, `temp`, `heizung_ist`, `heizung_soll`,
-`rollo_pos`, `rollo_mode`, `rollo_last_move`.
+`rollo_pos`, `rollo_mode`, `rollo_last_move`, `garage_status`, and
+`garage_last_move`.
 
 Tag conditions use a 10-bit mask for weekdays, qualifiers, and public-holiday
 state. Numeric ranges are inclusive. See `Check_Types.md` for the condition
 range summary, and `check_types.py` as executable source.
+
+`garage_status` uses a single selection: **Offen** stores `0`, and **Zu**
+stores `1`. `garage_last_move` uses the same duration bounds as
+`rollo_last_move`, in seconds since the latest garage status change.
 
 ## Action types
 

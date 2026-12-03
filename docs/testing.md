@@ -15,8 +15,8 @@ python -m pytest -q
 
 | File | Coverage |
 | --- | --- |
-| `tests/test_action_form.py` | Validation, tag bits, DST/date conversion, action/condition schemas. |
-| `tests/test_activity_form_routes.py` | Activity CRUD forms and route/database behavior. |
+| `tests/test_action_form.py` | Validation, tag bits, DST/date conversion, action/condition schemas, including garage status and duration arguments. |
+| `tests/test_activity_form_routes.py` | Activity CRUD forms and route/database behavior, including garage condition rendering and persistence. |
 | `tests/test_activity_history.py` | History SQL and rendering. |
 | `tests/test_heating_status.py` | Heating database reads and setpoint routes. |
 | `tests/test_mqtt_handler.py` | MQTT publishing, initialization, and error history. |

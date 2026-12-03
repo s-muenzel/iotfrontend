@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 from check_types import CHECK_TYPE_RANGES, TAG_BITS, TAG_MASK
 
 
-# Keep in sync with the keys in iotcontroler/controler.py:CHECK_FUNCTIONS.
+# Keep in sync with the keys in iotcontroler/controller/conditions.
 CONDITION_TYPES = (
     "tag",
     "zeit",
@@ -17,6 +17,8 @@ CONDITION_TYPES = (
     "rollo_pos",
     "rollo_mode",
     "rollo_last_move",
+    "garage_status",
+    "garage_last_move",
 )
 
 # Keep in sync with the keys in iotcontroler/controler.py:ACTION_FUNCTIONS.
@@ -40,6 +42,8 @@ _ARGUMENT_INPUTS = {
     "rollo_pos": {"input": "number", "step": 1},
     "rollo_mode": {"input": "number", "step": 1},
     "rollo_last_move": {"input": "duration", "step": 1},
+    "garage_status": {"input": "select", "step": 1},
+    "garage_last_move": {"input": "duration", "step": 1},
 }
 
 _TAG_INCOMPATIBLE_COMBINATIONS = (
@@ -60,6 +64,16 @@ def build_type_schemas(types, activity_options=()):
                     "input": "tag",
                     "options": dict(TAG_BITS),
                     "incompatible": _TAG_INCOMPATIBLE_COMBINATIONS,
+                },
+                "arg2": {"input": "none"},
+            }
+            continue
+
+        if type_name == "garage_status":
+            schemas[type_name] = {
+                "arg1": {
+                    "input": "select",
+                    "options": {"0": "Offen", "1": "Zu"},
                 },
                 "arg2": {"input": "none"},
             }
@@ -105,6 +119,14 @@ def validate_typed_arguments(type_name, values):
     """Reject values that do not satisfy a type's numeric input constraints."""
     if type_name == "tag":
         _validate_tag_arguments(values)
+        return
+
+    if type_name == "garage_status":
+        status, unused_maximum = values
+        if status not in ("0", 0, "1", 1):
+            raise ValueError("Select Offen (0) or Zu (1) for garage status")
+        if unused_maximum not in ("", None, 0, "0"):
+            raise ValueError("Garage status uses one value; Max must be 0")
         return
 
     schema = _ARGUMENT_INPUTS.get(type_name, {"input": "text"})

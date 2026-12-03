@@ -124,7 +124,7 @@ def add_aktion():
         new_id = db.get_next_activity_id()
         logging.info("New Activity ID is %d", new_id)
         
-        if c_typ == "tag":
+        if c_typ in ("tag", "garage_status"):
             c_arg2 = "0"
         if db.save_activity(
                 new_id, a_name, a_dev, a_desc,
@@ -201,7 +201,11 @@ def save_activity():
             validate_condition_type(condition_type)
             validate_typed_arguments(condition_type, (arg1, arg2))
         condition_rows = [
-            (condition_type, arg1, "0" if condition_type == "tag" else arg2)
+            (
+                condition_type,
+                arg1,
+                "0" if condition_type in ("tag", "garage_status") else arg2,
+            )
             for condition_type, arg1, arg2 in condition_rows
         ]
 

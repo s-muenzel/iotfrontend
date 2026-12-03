@@ -33,6 +33,10 @@ def _format_activity_values(type_name, values):
         ]
         return [" ".join([weekdays] + qualifiers)]
 
+    if type_name == "garage_status":
+        status = str(values[0])
+        return [{"0": "Offen", "1": "Zu"}.get(status, status)]
+
     if type_name in ("zeit", "time"):
         return [
             "{:02d}:{:02d}".format(
@@ -48,7 +52,7 @@ def _format_activity_values(type_name, values):
             for value in values
         ]
 
-    if type_name == "rollo_last_move":
+    if type_name in ("rollo_last_move", "garage_last_move"):
         formatted = []
         for value in values:
             seconds = int(value)

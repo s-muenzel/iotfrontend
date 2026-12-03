@@ -31,6 +31,19 @@ class ActionFormTests(unittest.TestCase):
         self.assertEqual(
             schemas["rollo_last_move"]["arg1"]["input"], "duration"
         )
+        self.assertEqual(
+            schemas["garage_last_move"]["arg1"]["input"], "duration"
+        )
+        self.assertEqual(
+            schemas["garage_status"],
+            {
+                "arg1": {
+                    "input": "select",
+                    "options": {"0": "Offen", "1": "Zu"},
+                },
+                "arg2": {"input": "none"},
+            },
+        )
         self.assertEqual(schemas["custom"]["arg1"], {"input": "text"})
 
     def test_builds_tag_selection_schema_with_one_argument(self):
@@ -64,6 +77,9 @@ class ActionFormTests(unittest.TestCase):
         validate_typed_arguments("rollo_last_move", ("86400", ""))
         validate_typed_arguments("rollo_last_move", ("86401", ""))
         validate_typed_arguments("rollo_last_move", ("86399000", ""))
+        validate_typed_arguments("garage_last_move", ("86399000", ""))
+        validate_typed_arguments("garage_status", ("0", ""))
+        validate_typed_arguments("garage_status", ("1", ""))
 
     def test_rejects_values_outside_type_constraints(self):
         with self.assertRaises(ValueError):
@@ -76,6 +92,14 @@ class ActionFormTests(unittest.TestCase):
             validate_typed_arguments("heizung_soll", ("4", ""))
         with self.assertRaises(ValueError):
             validate_typed_arguments("rollo_last_move", ("86399001", ""))
+        with self.assertRaises(ValueError):
+            validate_typed_arguments("garage_last_move", ("86399001", ""))
+        with self.assertRaises(ValueError):
+            validate_typed_arguments("garage_status", ("2", ""))
+        with self.assertRaises(ValueError):
+            validate_typed_arguments("garage_status", ("", ""))
+        with self.assertRaises(ValueError):
+            validate_typed_arguments("garage_status", ("0", "1"))
 
     def test_validates_tag_values_and_allowed_combinations(self):
         validate_typed_arguments("tag", ("769", ""))
@@ -95,10 +119,12 @@ class ActionFormTests(unittest.TestCase):
             (
                 "tag", "zeit", "hell", "temp", "heizung_ist",
                 "heizung_soll", "rollo_pos", "rollo_mode",
-                "rollo_last_move"
+                "rollo_last_move", "garage_status", "garage_last_move"
             )
         )
         validate_condition_type("heizung_ist")
+        validate_condition_type("garage_status")
+        validate_condition_type("garage_last_move")
         with self.assertRaises(ValueError):
             validate_condition_type("not_a_condition")
 
