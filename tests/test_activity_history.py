@@ -42,6 +42,7 @@ class ActivityHistoryTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Regel-ID", response.data)
+        self.assertIn(b'class="optional-column">8</td>', response.data)
         self.assertIn(b"Rule B", response.data)
         self.assertIn(b"Kitchen", response.data)
         self.assertIn(b"2024-05-01 10:00:00", response.data)

@@ -154,9 +154,9 @@ def get_heating_data():
 def get_activities_history():
     """Fetch activity history entries from the Aktivitaeten view."""
     query = """
-        SELECT time, name, raum, typ, wert
+        SELECT nummer, id, name, raum, time, typ, wert
         FROM Aktivitaeten
-        ORDER BY time DESC
+        ORDER BY time DESC, nummer DESC
     """
     db_connection = get_connection()
     try:

@@ -32,9 +32,9 @@ class ActivityFormRouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         for column, heading in (
-                (0, "Status"), (1, "Regel"), (2, "Raum"),
-                (3, "Typ"), (4, "Beschreibung"), (5, "Bedingungen"),
-                (6, "Aktion")):
+                (0, "Status"), (1, "Regel-ID"), (2, "Regel"),
+                (3, "Raum"), (4, "Typ"), (5, "Beschreibung"),
+                (6, "Bedingungen"), (7, "Aktion")):
             self.assertIn(
                 f'data-sort-column="{column}" tabindex="0" aria-sort="none">{heading}'.encode(),
                 response.data
@@ -46,8 +46,8 @@ class ActivityFormRouteTests(unittest.TestCase):
         headings = [
             response.data.index(b">" + heading.encode() + b"\n")
             for heading in (
-                "Status", "Regel", "Raum", "Typ", "Beschreibung",
-                "Bedingungen", "Aktion"
+                "Status", "Regel-ID", "Regel", "Raum", "Typ",
+                "Beschreibung", "Bedingungen", "Aktion"
             )
         ]
         self.assertEqual(headings, sorted(headings))
@@ -67,12 +67,28 @@ class ActivityFormRouteTests(unittest.TestCase):
             response.data
         )
         self.assertIn(
-            b'data-filter-column="6" aria-label="Aktionen filtern"',
+            b'data-filter-column="7" aria-label="Aktionen filtern"',
             response.data
         )
         self.assertIn(b'class="action-controls" data-sort="1"', response.data)
+        self.assertIn(b'class="optional-column">7</td>', response.data)
         self.assertIn(b"<td>Living room</td>", response.data)
         self.assertIn(b"<td>Rollo</td>", response.data)
+
+    def test_actions_table_renders_activity_id_before_rule_name(self):
+        with patch.object(
+                routes_actions.db, "get_activities",
+                return_value=[[
+                    "Rule", 7, 1, "Description", "Living room", "Rollo",
+                    [], [], []
+                ]]):
+            response = self.client.get("/actions")
+
+        self.assertEqual(response.status_code, 200)
+        id_heading = response.data.index(b">Regel-ID\n")
+        rule_heading = response.data.index(b">Regel\n")
+        self.assertLess(id_heading, rule_heading)
+        self.assertIn(b'class="optional-column">7</td>', response.data)
 
     def test_get_activities_includes_conditions_for_matching_activity(self):
         activity_cursor = MagicMock()

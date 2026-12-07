@@ -23,40 +23,46 @@
 						<th scope="col" data-sort-column="0" tabindex="0" aria-sort="none">Zeit
 							<i class="fa fa-sort sort-indicator" aria-hidden="true"></i>
 						</th>
-						<th scope="col" data-sort-column="1" tabindex="0" aria-sort="none">Regel
+						<th class="optional-column" scope="col" data-sort-column="1" tabindex="0" aria-sort="none">Regel-ID
 							<i class="fa fa-sort sort-indicator" aria-hidden="true"></i>
 						</th>
-						<th class="optional-column" scope="col" data-sort-column="2" tabindex="0" aria-sort="none">Raum
+						<th scope="col" data-sort-column="2" tabindex="0" aria-sort="none">Regel
 							<i class="fa fa-sort sort-indicator" aria-hidden="true"></i>
 						</th>
-						<th class="optional-column" scope="col" data-sort-column="3" tabindex="0" aria-sort="none">Typ
+						<th class="optional-column" scope="col" data-sort-column="3" tabindex="0" aria-sort="none">Raum
 							<i class="fa fa-sort sort-indicator" aria-hidden="true"></i>
 						</th>
-						<th class="optional-column"  scope="col" data-sort-column="4" tabindex="0" aria-sort="none">Wert
+						<th class="optional-column" scope="col" data-sort-column="4" tabindex="0" aria-sort="none">Typ
+							<i class="fa fa-sort sort-indicator" aria-hidden="true"></i>
+						</th>
+						<th scope="col" data-sort-column="5" tabindex="0" aria-sort="none">Wert
 							<i class="fa fa-sort sort-indicator" aria-hidden="true"></i>
 						</th>
 					</tr>
 					<tr id="filterRow" class="filter-row" hidden>
 						<th scope="col"><input class="filter-text" type="search" data-filter-column="0"
 							aria-label="Zeit filtern" placeholder="Zeit filtern"></th>
-						<th scope="col"><input class="filter-text" type="search" data-filter-column="1"
+						<th class="optional-column" scope="col"><input class="filter-text" type="search" data-filter-column="1"
+							aria-label="Regel-ID filtern" placeholder="Regel-ID filtern"></th>
+						<th scope="col"><input class="filter-text" type="search" data-filter-column="2"
 							aria-label="Regel filtern" placeholder="Regel filtern"></th>
 						<th class="optional-column" scope="col"><input class="filter-text" type="search"
-							data-filter-column="2" aria-label="Raum filtern" placeholder="Raum filtern"></th>
+							data-filter-column="3" aria-label="Raum filtern" placeholder="Raum filtern"></th>
 						<th class="optional-column" scope="col"><input class="filter-text" type="search"
-							data-filter-column="3" aria-label="Typ filtern" placeholder="Typ filtern"></th>
-						<th scope="col"><input class="filter-text" type="search" data-filter-column="4"
+							data-filter-column="4" aria-label="Typ filtern" placeholder="Typ filtern"></th>
+						<th scope="col"><input class="filter-text" type="search" data-filter-column="5"
 							aria-label="Wert filtern" placeholder="Wert filtern"></th>
 					</tr>
 				</thead>
 				<tbody>
 					{% for eintrag in eintraege %}
 					<tr>
-						<td>{{ eintrag[0] }}</td>
-						<td>{{ eintrag[1] }}</td>
-						<td class="optional-column">{{ eintrag[2] }}</td>
-						<td class="optional-column">{{ eintrag[3] }}</td>
 						<td>{{ eintrag[4] }}</td>
+						<td class="optional-column">{{ eintrag[1] }}</td>
+						<td>{{ eintrag[2] }}</td>
+						<td class="optional-column">{{ eintrag[3] }}</td>
+						<td class="optional-column">{{ eintrag[5] }}</td>
+						<td>{{ eintrag[6] }}</td>
 					</tr>
 					{% endfor %}
 				</tbody>

@@ -27,22 +27,25 @@
                 <th scope="col" data-sort-column="0" tabindex="0" aria-sort="none">Status
                   <i class="fa fa-sort sort-indicator" aria-hidden="true"></i>
                 </th>
-                <th scope="col" data-sort-column="1" tabindex="0" aria-sort="none">Regel
+                <th class="optional-column" scope="col" data-sort-column="1" tabindex="0" aria-sort="none">Regel-ID
                   <i class="fa fa-sort sort-indicator" aria-hidden="true"></i>
                 </th>
-                <th scope="col" data-sort-column="2" tabindex="0" aria-sort="none">Raum
+                <th scope="col" data-sort-column="2" tabindex="0" aria-sort="none">Regel
                   <i class="fa fa-sort sort-indicator" aria-hidden="true"></i>
                 </th>
-                <th scope="col" data-sort-column="3" tabindex="0" aria-sort="none">Typ
+                <th scope="col" data-sort-column="3" tabindex="0" aria-sort="none">Raum
                   <i class="fa fa-sort sort-indicator" aria-hidden="true"></i>
                 </th>
-                <th scope="col" data-sort-column="4" tabindex="0" aria-sort="none">Beschreibung
+                <th scope="col" data-sort-column="4" tabindex="0" aria-sort="none">Typ
                   <i class="fa fa-sort sort-indicator" aria-hidden="true"></i>
                 </th>
-                <th class="optional-column" scope="col" data-sort-column="5" tabindex="0" aria-sort="none">Bedingungen
+                <th scope="col" data-sort-column="5" tabindex="0" aria-sort="none">Beschreibung
                   <i class="fa fa-sort sort-indicator" aria-hidden="true"></i>
                 </th>
-                <th class="optional-column" scope="col" data-sort-column="6" tabindex="0" aria-sort="none">Aktion
+                <th class="optional-column" scope="col" data-sort-column="6" tabindex="0" aria-sort="none">Bedingungen
+                  <i class="fa fa-sort sort-indicator" aria-hidden="true"></i>
+                </th>
+                <th class="optional-column" scope="col" data-sort-column="7" tabindex="0" aria-sort="none">Aktion
                   <i class="fa fa-sort sort-indicator" aria-hidden="true"></i>
                 </th>
               </tr>
@@ -50,25 +53,28 @@
                 <th scope="col">
                   <div class="filter-options" data-filter-column="0"></div>
                 </th>
-                <th scope="col">
-                  <input class="filter-text" type="search" data-filter-column="1" aria-label="Regel filtern" placeholder="Regel filtern">
+                <th class="optional-column" scope="col">
+                  <input class="filter-text" type="search" data-filter-column="1" aria-label="Regel-ID filtern" placeholder="Regel-ID filtern">
                 </th>
                 <th scope="col">
-                  <div class="filter-options" data-filter-column="2"></div>
+                  <input class="filter-text" type="search" data-filter-column="2" aria-label="Regel filtern" placeholder="Regel filtern">
                 </th>
                 <th scope="col">
                   <div class="filter-options" data-filter-column="3"></div>
                 </th>
                 <th scope="col">
-                  <input class="filter-text" type="search" data-filter-column="4" aria-label="Beschreibung filtern"
+                  <div class="filter-options" data-filter-column="4"></div>
+                </th>
+                <th scope="col">
+                  <input class="filter-text" type="search" data-filter-column="5" aria-label="Beschreibung filtern"
                     placeholder="Beschreibung filtern">
                 </th>
                 <th class="optional-column" scope="col">
-                  <input class="filter-text" type="search" data-filter-column="5" aria-label="Bedingungen filtern"
+                  <input class="filter-text" type="search" data-filter-column="6" aria-label="Bedingungen filtern"
                     placeholder="Bedingungen filtern">
                 </th>
                 <th class="optional-column" scope="col">
-                  <input class="filter-text" type="search" data-filter-column="6" aria-label="Aktionen filtern"
+                  <input class="filter-text" type="search" data-filter-column="7" aria-label="Aktionen filtern"
                     placeholder="Aktionen filtern">
                 </th>
               </tr>
@@ -93,6 +99,7 @@
                     {% endif %}
                   </a>
                 </td>
+                <td class="optional-column">{{ item[1] }}</td>
                 <td><a class="w3-text-teal" href="/action/{{ item[1] }}">{{ item[0] }}</a></td>
                 <td>{{ item[4] }}</td>
                 <td>{{ item[5] }}</td>
